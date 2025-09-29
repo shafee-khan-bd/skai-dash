@@ -1,0 +1,201 @@
+response_id,age_group,education,income_range,overall_satisfaction,product_quality,customer_service,value_for_money,would_recommend,purchase_intent,website_ease_of_use,shipping_speed,nps_score
+RESP_0001,25-34,Bachelor's,$75k-$100k,Very Satisfied,Satisfied,Dissatisfied,Dissatisfied,Strongly Agree,Disagree,Strongly Agree,Always,8
+RESP_0002,55-64,High School,$50k-$75k,Dissatisfied,Satisfied,Satisfied,Very Satisfied,Agree,Agree,Agree,Often,8
+RESP_0003,45-54,High School,$50k-$75k,Very Satisfied,Satisfied,Very Dissatisfied,Satisfied,Agree,Strongly Agree,Agree,Sometimes,7
+RESP_0004,65+,Some College,$75k-$100k,Very Satisfied,Satisfied,Satisfied,Neutral,Agree,Neutral,Neutral,Often,5
+RESP_0005,25-34,Bachelor's,$30k-$50k,Satisfied,Very Satisfied,Satisfied,Satisfied,Neutral,Agree,Strongly Agree,Often,6
+RESP_0006,18-24,Some College,Over $100k,Very Satisfied,Satisfied,Neutral,Neutral,Agree,Disagree,Agree,Often,5
+RESP_0007,18-24,Some College,$75k-$100k,Satisfied,Satisfied,Very Satisfied,Satisfied,Strongly Agree,Agree,Disagree,Sometimes,7
+RESP_0008,25-34,Bachelor's,$50k-$75k,Satisfied,Very Satisfied,Neutral,Satisfied,Strongly Agree,Strongly Disagree,Neutral,Always,9
+RESP_0009,35-44,High School,$75k-$100k,Satisfied,Very Dissatisfied,Neutral,Satisfied,Disagree,Agree,Agree,Sometimes,4
+RESP_0010,55-64,Some College,$30k-$50k,Dissatisfied,Neutral,Neutral,Neutral,Strongly Disagree,Neutral,Neutral,Often,6
+RESP_0011,25-34,Master's,$75k-$100k,Satisfied,Satisfied,Dissatisfied,Neutral,Agree,Strongly Agree,Agree,Often,7
+RESP_0012,65+,Some College,Under $30k,Dissatisfied,Satisfied,Neutral,Neutral,Strongly Agree,Neutral,Strongly Agree,Often,8
+RESP_0013,35-44,Some College,$30k-$50k,Satisfied,Satisfied,Satisfied,Very Satisfied,Neutral,Neutral,Agree,Always,4
+RESP_0014,45-54,Bachelor's,$75k-$100k,Very Satisfied,Neutral,Satisfied,Very Satisfied,Strongly Agree,Agree,Strongly Agree,Always,4
+RESP_0015,25-34,Master's,$75k-$100k,Satisfied,Very Satisfied,Satisfied,Satisfied,Strongly Agree,Neutral,Agree,Rarely,9
+RESP_0016,25-34,Master's,$30k-$50k,Very Satisfied,Satisfied,Dissatisfied,Very Satisfied,Agree,Disagree,Agree,Often,1
+RESP_0017,55-64,PhD,$50k-$75k,Very Satisfied,Very Satisfied,Very Dissatisfied,Satisfied,Neutral,Neutral,Agree,Always,7
+RESP_0018,18-24,High School,$50k-$75k,Very Satisfied,Very Satisfied,Very Satisfied,Neutral,Strongly Agree,Agree,Agree,Often,9
+RESP_0019,55-64,PhD,$50k-$75k,Satisfied,Satisfied,Very Dissatisfied,Satisfied,Agree,Neutral,Agree,Often,9
+RESP_0020,35-44,PhD,$30k-$50k,Satisfied,Very Satisfied,Very Satisfied,Neutral,Agree,Disagree,Agree,Always,0
+RESP_0021,55-64,Master's,$75k-$100k,Satisfied,Satisfied,Satisfied,Neutral,Agree,Neutral,Strongly Agree,Often,5
+RESP_0022,45-54,Bachelor's,$30k-$50k,Satisfied,Very Satisfied,Very Satisfied,Neutral,Agree,Strongly Agree,Agree,Sometimes,4
+RESP_0023,25-34,Master's,Over $100k,Satisfied,Neutral,Neutral,Neutral,Agree,Strongly Disagree,Strongly Agree,Always,7
+RESP_0024,35-44,Some College,$50k-$75k,Satisfied,Very Satisfied,Dissatisfied,Satisfied,Agree,Neutral,Agree,Always,7
+RESP_0025,18-24,Master's,Over $100k,Very Satisfied,Dissatisfied,Satisfied,Dissatisfied,Neutral,Agree,Agree,Often,10
+RESP_0026,35-44,High School,$30k-$50k,Satisfied,Very Satisfied,Satisfied,Dissatisfied,Strongly Agree,Strongly Disagree,Agree,Often,6
+RESP_0027,18-24,Master's,$75k-$100k,Very Satisfied,Satisfied,Dissatisfied,Satisfied,Neutral,Neutral,Agree,Always,7
+RESP_0028,35-44,Bachelor's,Under $30k,Very Satisfied,Neutral,Satisfied,Satisfied,Neutral,Strongly Agree,Neutral,Always,6
+RESP_0029,18-24,High School,$75k-$100k,Very Satisfied,Dissatisfied,Neutral,Satisfied,Agree,Strongly Disagree,Strongly Agree,Always,2
+RESP_0030,65+,Master's,$50k-$75k,Very Satisfied,Satisfied,Satisfied,Dissatisfied,Strongly Agree,Agree,Strongly Agree,Often,5
+RESP_0031,35-44,Bachelor's,$50k-$75k,Neutral,Satisfied,Very Satisfied,Neutral,Neutral,Agree,Neutral,Always,4
+RESP_0032,65+,Bachelor's,$30k-$50k,Very Satisfied,Neutral,Dissatisfied,Satisfied,Neutral,Neutral,Strongly Agree,Often,8
+RESP_0033,18-24,Some College,Under $30k,Neutral,Neutral,Neutral,Satisfied,Agree,Disagree,Neutral,Sometimes,6
+RESP_0034,45-54,Master's,$75k-$100k,Very Satisfied,Satisfied,Very Dissatisfied,Dissatisfied,Agree,Strongly Agree,Agree,Often,4
+RESP_0035,25-34,Bachelor's,$50k-$75k,Satisfied,Satisfied,Dissatisfied,Very Satisfied,Agree,Agree,Agree,Often,6
+RESP_0036,35-44,Some College,$75k-$100k,Satisfied,Satisfied,Dissatisfied,Neutral,Disagree,Disagree,Neutral,Always,4
+RESP_0037,55-64,Bachelor's,$30k-$50k,Satisfied,Very Satisfied,Neutral,Neutral,Disagree,Disagree,Disagree,Always,3
+RESP_0038,65+,Bachelor's,$30k-$50k,Very Satisfied,Satisfied,Neutral,Neutral,Strongly Agree,Agree,Agree,Sometimes,9
+RESP_0039,25-34,Bachelor's,$75k-$100k,Satisfied,Very Dissatisfied,Satisfied,Neutral,Agree,Neutral,Disagree,Often,9
+RESP_0040,65+,Some College,$75k-$100k,Satisfied,Satisfied,Very Satisfied,Very Satisfied,Strongly Agree,Neutral,Neutral,Often,1
+RESP_0041,45-54,Some College,$30k-$50k,Very Satisfied,Very Satisfied,Neutral,Dissatisfied,Agree,Strongly Agree,Neutral,Always,8
+RESP_0042,65+,Bachelor's,$75k-$100k,Satisfied,Dissatisfied,Dissatisfied,Neutral,Agree,Neutral,Strongly Disagree,Never,6
+RESP_0043,35-44,Master's,$75k-$100k,Very Satisfied,Satisfied,Neutral,Neutral,Strongly Agree,Strongly Agree,Neutral,Often,5
+RESP_0044,65+,Bachelor's,Over $100k,Very Satisfied,Satisfied,Satisfied,Neutral,Neutral,Agree,Agree,Often,7
+RESP_0045,55-64,Some College,Under $30k,Very Satisfied,Very Satisfied,Satisfied,Very Dissatisfied,Agree,Disagree,Strongly Agree,Always,4
+RESP_0046,18-24,Some College,$75k-$100k,Very Satisfied,Satisfied,Very Satisfied,Dissatisfied,Disagree,Agree,Neutral,Often,0
+RESP_0047,25-34,Bachelor's,$50k-$75k,Satisfied,Satisfied,Very Dissatisfied,Neutral,Agree,Neutral,Disagree,Often,4
+RESP_0048,25-34,Master's,$75k-$100k,Satisfied,Satisfied,Satisfied,Satisfied,Disagree,Disagree,Agree,Always,3
+RESP_0049,35-44,High School,$50k-$75k,Very Dissatisfied,Very Satisfied,Satisfied,Satisfied,Neutral,Neutral,Strongly Disagree,Often,0
+RESP_0050,55-64,Bachelor's,$75k-$100k,Satisfied,Satisfied,Very Satisfied,Satisfied,Strongly Agree,Agree,Agree,Rarely,5
+RESP_0051,55-64,Some College,$75k-$100k,Satisfied,Satisfied,Satisfied,Satisfied,Agree,Agree,Neutral,Sometimes,6
+RESP_0052,45-54,Some College,$50k-$75k,Satisfied,Satisfied,Neutral,Neutral,Strongly Agree,Strongly Agree,Neutral,Always,8
+RESP_0053,25-34,High School,$50k-$75k,Very Dissatisfied,Very Satisfied,Satisfied,Very Satisfied,Agree,Strongly Agree,Neutral,Often,5
+RESP_0054,18-24,Master's,$75k-$100k,Very Satisfied,Dissatisfied,Satisfied,Neutral,Agree,Disagree,Neutral,Often,3
+RESP_0055,25-34,Master's,$50k-$75k,Satisfied,Neutral,Neutral,Neutral,Strongly Disagree,Agree,Strongly Agree,Often,4
+RESP_0056,45-54,High School,Under $30k,Satisfied,Satisfied,Dissatisfied,Satisfied,Agree,Strongly Disagree,Neutral,Always,9
+RESP_0057,18-24,Bachelor's,Under $30k,Very Satisfied,Satisfied,Neutral,Satisfied,Agree,Disagree,Strongly Agree,Often,4
+RESP_0058,25-34,High School,$75k-$100k,Satisfied,Neutral,Neutral,Neutral,Strongly Disagree,Disagree,Agree,Often,9
+RESP_0059,35-44,Master's,$75k-$100k,Very Satisfied,Satisfied,Neutral,Very Dissatisfied,Strongly Agree,Agree,Strongly Agree,Rarely,6
+RESP_0060,18-24,Bachelor's,$75k-$100k,Very Satisfied,Satisfied,Very Satisfied,Dissatisfied,Neutral,Disagree,Neutral,Often,9
+RESP_0061,25-34,Some College,$30k-$50k,Satisfied,Satisfied,Satisfied,Satisfied,Agree,Neutral,Neutral,Sometimes,6
+RESP_0062,18-24,High School,$50k-$75k,Satisfied,Very Satisfied,Satisfied,Very Dissatisfied,Agree,Disagree,Agree,Always,3
+RESP_0063,65+,Master's,$30k-$50k,Very Satisfied,Very Dissatisfied,Satisfied,Satisfied,Strongly Agree,Neutral,Disagree,Always,6
+RESP_0064,25-34,Bachelor's,Over $100k,Very Satisfied,Very Satisfied,Satisfied,Dissatisfied,Disagree,Strongly Agree,Strongly Agree,Sometimes,7
+RESP_0065,55-64,High School,$30k-$50k,Satisfied,Satisfied,Very Satisfied,Neutral,Agree,Strongly Agree,Agree,Often,7
+RESP_0066,18-24,Bachelor's,$50k-$75k,Neutral,Neutral,Satisfied,Neutral,Agree,Agree,Agree,Often,6
+RESP_0067,55-64,Master's,$75k-$100k,Satisfied,Satisfied,Satisfied,Very Dissatisfied,Disagree,Agree,Neutral,Often,0
+RESP_0068,35-44,Bachelor's,Over $100k,Satisfied,Satisfied,Neutral,Dissatisfied,Agree,Agree,Agree,Often,7
+RESP_0069,55-64,Some College,Under $30k,Very Satisfied,Dissatisfied,Neutral,Satisfied,Neutral,Agree,Agree,Always,9
+RESP_0070,55-64,Bachelor's,$30k-$50k,Satisfied,Satisfied,Neutral,Neutral,Disagree,Agree,Strongly Agree,Always,10
+RESP_0071,35-44,Bachelor's,$50k-$75k,Satisfied,Very Satisfied,Neutral,Satisfied,Neutral,Strongly Disagree,Neutral,Often,7
+RESP_0072,65+,Bachelor's,$75k-$100k,Satisfied,Neutral,Satisfied,Dissatisfied,Strongly Agree,Neutral,Strongly Agree,Often,0
+RESP_0073,35-44,PhD,Under $30k,Very Satisfied,Neutral,Satisfied,Very Satisfied,Disagree,Neutral,Strongly Agree,Often,2
+RESP_0074,45-54,High School,$75k-$100k,Very Satisfied,Neutral,Neutral,Very Satisfied,Agree,Neutral,Strongly Agree,Always,8
+RESP_0075,35-44,Bachelor's,$50k-$75k,Very Satisfied,Very Satisfied,Very Satisfied,Very Dissatisfied,Neutral,Neutral,Agree,Often,8
+RESP_0076,65+,High School,$75k-$100k,Satisfied,Satisfied,Neutral,Very Satisfied,Neutral,Agree,Agree,Often,9
+RESP_0077,55-64,Some College,$30k-$50k,Dissatisfied,Very Satisfied,Satisfied,Neutral,Neutral,Agree,Disagree,Never,7
+RESP_0078,25-34,Bachelor's,$30k-$50k,Satisfied,Satisfied,Satisfied,Satisfied,Agree,Strongly Disagree,Strongly Agree,Always,9
+RESP_0079,35-44,Master's,$75k-$100k,Very Satisfied,Very Satisfied,Satisfied,Neutral,Neutral,Neutral,Strongly Agree,Always,8
+RESP_0080,55-64,High School,$75k-$100k,Very Satisfied,Satisfied,Neutral,Satisfied,Disagree,Agree,Strongly Disagree,Often,7
+RESP_0081,55-64,PhD,$75k-$100k,Satisfied,Satisfied,Satisfied,Satisfied,Strongly Agree,Disagree,Agree,Often,8
+RESP_0082,65+,Some College,$75k-$100k,Satisfied,Very Satisfied,Dissatisfied,Neutral,Agree,Strongly Disagree,Strongly Agree,Sometimes,2
+RESP_0083,25-34,Some College,Under $30k,Very Satisfied,Satisfied,Satisfied,Satisfied,Neutral,Agree,Disagree,Always,7
+RESP_0084,25-34,High School,$30k-$50k,Satisfied,Satisfied,Neutral,Satisfied,Agree,Neutral,Neutral,Often,10
+RESP_0085,35-44,Bachelor's,$30k-$50k,Satisfied,Satisfied,Satisfied,Satisfied,Disagree,Strongly Agree,Strongly Agree,Often,3
+RESP_0086,25-34,Bachelor's,Over $100k,Satisfied,Satisfied,Neutral,Very Satisfied,Agree,Agree,Strongly Agree,Sometimes,8
+RESP_0087,25-34,Some College,$50k-$75k,Neutral,Satisfied,Satisfied,Very Satisfied,Neutral,Strongly Agree,Strongly Agree,Sometimes,5
+RESP_0088,35-44,Bachelor's,Under $30k,Satisfied,Satisfied,Neutral,Very Satisfied,Disagree,Strongly Disagree,Neutral,Often,8
+RESP_0089,25-34,Bachelor's,$30k-$50k,Neutral,Satisfied,Very Satisfied,Very Satisfied,Neutral,Disagree,Neutral,Sometimes,7
+RESP_0090,25-34,Bachelor's,Over $100k,Satisfied,Very Satisfied,Very Satisfied,Neutral,Neutral,Neutral,Agree,Often,9
+RESP_0091,18-24,Some College,$75k-$100k,Satisfied,Satisfied,Neutral,Neutral,Strongly Agree,Disagree,Agree,Sometimes,8
+RESP_0092,45-54,Master's,Over $100k,Very Satisfied,Dissatisfied,Neutral,Neutral,Neutral,Neutral,Neutral,Often,6
+RESP_0093,25-34,Bachelor's,$50k-$75k,Satisfied,Satisfied,Satisfied,Very Satisfied,Disagree,Agree,Strongly Agree,Often,0
+RESP_0094,25-34,Some College,$75k-$100k,Very Satisfied,Dissatisfied,Dissatisfied,Dissatisfied,Agree,Strongly Agree,Strongly Agree,Always,8
+RESP_0095,35-44,Some College,$30k-$50k,Satisfied,Satisfied,Dissatisfied,Neutral,Agree,Strongly Agree,Neutral,Often,6
+RESP_0096,18-24,Master's,$30k-$50k,Very Satisfied,Satisfied,Dissatisfied,Dissatisfied,Disagree,Neutral,Neutral,Often,7
+RESP_0097,65+,High School,Under $30k,Very Satisfied,Satisfied,Satisfied,Neutral,Neutral,Agree,Neutral,Sometimes,2
+RESP_0098,25-34,Master's,$30k-$50k,Very Satisfied,Very Satisfied,Dissatisfied,Neutral,Neutral,Disagree,Agree,Often,9
+RESP_0099,55-64,Some College,$75k-$100k,Satisfied,Very Satisfied,Neutral,Satisfied,Neutral,Neutral,Neutral,Always,6
+RESP_0100,35-44,Bachelor's,Over $100k,Very Satisfied,Dissatisfied,Satisfied,Dissatisfied,Neutral,Strongly Agree,Agree,Rarely,9
+RESP_0101,55-64,Some College,Under $30k,Neutral,Satisfied,Very Dissatisfied,Satisfied,Strongly Disagree,Strongly Disagree,Agree,Sometimes,8
+RESP_0102,25-34,PhD,Over $100k,Satisfied,Very Satisfied,Dissatisfied,Satisfied,Agree,Neutral,Strongly Agree,Sometimes,2
+RESP_0103,25-34,Master's,$30k-$50k,Very Satisfied,Neutral,Very Satisfied,Satisfied,Strongly Agree,Strongly Agree,Neutral,Often,7
+RESP_0104,55-64,Master's,$50k-$75k,Satisfied,Satisfied,Satisfied,Dissatisfied,Agree,Disagree,Agree,Often,9
+RESP_0105,25-34,High School,$50k-$75k,Dissatisfied,Very Satisfied,Neutral,Very Satisfied,Agree,Strongly Agree,Agree,Rarely,8
+RESP_0106,45-54,Master's,$50k-$75k,Very Satisfied,Satisfied,Very Dissatisfied,Satisfied,Agree,Strongly Disagree,Agree,Sometimes,6
+RESP_0107,25-34,Bachelor's,$30k-$50k,Very Satisfied,Satisfied,Satisfied,Very Dissatisfied,Agree,Strongly Agree,Strongly Agree,Always,10
+RESP_0108,45-54,Bachelor's,$75k-$100k,Very Satisfied,Very Satisfied,Neutral,Satisfied,Strongly Agree,Neutral,Agree,Often,4
+RESP_0109,65+,Some College,$75k-$100k,Very Satisfied,Very Satisfied,Very Satisfied,Satisfied,Agree,Disagree,Strongly Agree,Often,5
+RESP_0110,65+,Bachelor's,$75k-$100k,Very Satisfied,Satisfied,Satisfied,Neutral,Agree,Disagree,Neutral,Always,8
+RESP_0111,25-34,Master's,$30k-$50k,Satisfied,Satisfied,Very Satisfied,Very Dissatisfied,Neutral,Agree,Agree,Often,4
+RESP_0112,25-34,Some College,$75k-$100k,Satisfied,Very Satisfied,Satisfied,Satisfied,Agree,Strongly Agree,Agree,Always,6
+RESP_0113,65+,Some College,$75k-$100k,Very Satisfied,Satisfied,Satisfied,Satisfied,Neutral,Agree,Strongly Agree,Always,8
+RESP_0114,55-64,High School,Over $100k,Very Satisfied,Neutral,Satisfied,Neutral,Strongly Disagree,Strongly Agree,Neutral,Sometimes,7
+RESP_0115,18-24,Some College,$50k-$75k,Very Satisfied,Satisfied,Satisfied,Satisfied,Neutral,Agree,Neutral,Often,3
+RESP_0116,35-44,Bachelor's,Over $100k,Satisfied,Very Satisfied,Satisfied,Neutral,Agree,Strongly Disagree,Agree,Often,7
+RESP_0117,25-34,Master's,$75k-$100k,Very Satisfied,Very Satisfied,Very Dissatisfied,Satisfied,Agree,Agree,Neutral,Always,7
+RESP_0118,65+,Some College,$75k-$100k,Very Satisfied,Satisfied,Satisfied,Neutral,Strongly Agree,Neutral,Agree,Often,7
+RESP_0119,18-24,Bachelor's,Under $30k,Satisfied,Satisfied,Dissatisfied,Neutral,Neutral,Neutral,Strongly Agree,Always,8
+RESP_0120,35-44,Bachelor's,$50k-$75k,Dissatisfied,Satisfied,Satisfied,Very Satisfied,Neutral,Strongly Disagree,Strongly Agree,Always,3
+RESP_0121,45-54,Some College,$50k-$75k,Satisfied,Very Satisfied,Satisfied,Satisfied,Strongly Agree,Neutral,Neutral,Always,8
+RESP_0122,65+,Bachelor's,Under $30k,Neutral,Satisfied,Very Satisfied,Neutral,Strongly Agree,Agree,Neutral,Always,8
+RESP_0123,55-64,High School,$30k-$50k,Neutral,Very Satisfied,Satisfied,Neutral,Agree,Disagree,Agree,Often,8
+RESP_0124,25-34,Bachelor's,Over $100k,Satisfied,Satisfied,Satisfied,Satisfied,Disagree,Agree,Agree,Always,6
+RESP_0125,35-44,High School,$50k-$75k,Neutral,Satisfied,Neutral,Satisfied,Agree,Strongly Agree,Agree,Sometimes,5
+RESP_0126,65+,Bachelor's,$30k-$50k,Satisfied,Very Satisfied,Neutral,Satisfied,Disagree,Strongly Disagree,Agree,Often,5
+RESP_0127,45-54,High School,$50k-$75k,Very Satisfied,Satisfied,Very Satisfied,Satisfied,Strongly Agree,Agree,Agree,Often,8
+RESP_0128,45-54,PhD,Under $30k,Very Satisfied,Very Dissatisfied,Satisfied,Very Satisfied,Strongly Agree,Agree,Neutral,Often,6
+RESP_0129,55-64,Master's,$50k-$75k,Very Satisfied,Neutral,Satisfied,Satisfied,Neutral,Strongly Disagree,Strongly Agree,Sometimes,5
+RESP_0130,25-34,Some College,$50k-$75k,Very Satisfied,Very Satisfied,Neutral,Dissatisfied,Strongly Agree,Agree,Disagree,Often,7
+RESP_0131,45-54,Some College,$50k-$75k,Neutral,Satisfied,Satisfied,Satisfied,Agree,Disagree,Strongly Disagree,Rarely,8
+RESP_0132,25-34,Some College,$75k-$100k,Very Satisfied,Satisfied,Very Satisfied,Neutral,Strongly Agree,Neutral,Strongly Agree,Often,1
+RESP_0133,35-44,Master's,Under $30k,Very Satisfied,Satisfied,Neutral,Satisfied,Strongly Agree,Strongly Disagree,Agree,Often,10
+RESP_0134,55-64,Some College,Over $100k,Very Satisfied,Satisfied,Satisfied,Very Dissatisfied,Strongly Disagree,Neutral,Agree,Always,1
+RESP_0135,18-24,Master's,Over $100k,Satisfied,Satisfied,Neutral,Neutral,Disagree,Neutral,Agree,Often,6
+RESP_0136,35-44,High School,Under $30k,Very Satisfied,Neutral,Dissatisfied,Neutral,Agree,Neutral,Strongly Disagree,Always,7
+RESP_0137,25-34,High School,$75k-$100k,Satisfied,Very Satisfied,Satisfied,Dissatisfied,Strongly Agree,Disagree,Agree,Rarely,2
+RESP_0138,25-34,Some College,$50k-$75k,Satisfied,Satisfied,Dissatisfied,Neutral,Strongly Agree,Agree,Agree,Often,9
+RESP_0139,55-64,High School,$50k-$75k,Satisfied,Satisfied,Neutral,Satisfied,Agree,Strongly Agree,Neutral,Often,6
+RESP_0140,45-54,Bachelor's,$30k-$50k,Satisfied,Satisfied,Satisfied,Neutral,Neutral,Neutral,Agree,Often,2
+RESP_0141,18-24,High School,$50k-$75k,Neutral,Dissatisfied,Satisfied,Satisfied,Neutral,Disagree,Strongly Agree,Always,8
+RESP_0142,35-44,Master's,Over $100k,Satisfied,Satisfied,Neutral,Satisfied,Strongly Agree,Strongly Disagree,Agree,Often,7
+RESP_0143,35-44,Master's,$30k-$50k,Very Satisfied,Neutral,Very Satisfied,Satisfied,Agree,Strongly Agree,Strongly Agree,Often,10
+RESP_0144,18-24,Some College,$30k-$50k,Very Satisfied,Very Satisfied,Neutral,Satisfied,Agree,Strongly Disagree,Strongly Agree,Often,6
+RESP_0145,55-64,Bachelor's,$30k-$50k,Satisfied,Satisfied,Very Satisfied,Dissatisfied,Agree,Strongly Disagree,Strongly Agree,Often,4
+RESP_0146,25-34,Bachelor's,$50k-$75k,Satisfied,Satisfied,Satisfied,Neutral,Strongly Agree,Neutral,Agree,Often,1
+RESP_0147,55-64,Bachelor's,Over $100k,Satisfied,Satisfied,Neutral,Satisfied,Strongly Agree,Agree,Agree,Rarely,8
+RESP_0148,25-34,Some College,$50k-$75k,Satisfied,Very Satisfied,Dissatisfied,Satisfied,Neutral,Neutral,Agree,Always,7
+RESP_0149,25-34,High School,$30k-$50k,Very Satisfied,Neutral,Neutral,Satisfied,Neutral,Strongly Disagree,Agree,Always,10
+RESP_0150,18-24,Some College,$50k-$75k,Neutral,Very Satisfied,Dissatisfied,Satisfied,Agree,Agree,Neutral,Often,8
+RESP_0151,18-24,Bachelor's,$50k-$75k,Satisfied,Satisfied,Satisfied,Very Dissatisfied,Strongly Agree,Agree,Agree,Always,9
+RESP_0152,55-64,PhD,Under $30k,Very Satisfied,Very Dissatisfied,Neutral,Satisfied,Neutral,Agree,Agree,Often,10
+RESP_0153,18-24,Master's,$50k-$75k,Satisfied,Satisfied,Neutral,Dissatisfied,Neutral,Disagree,Disagree,Often,6
+RESP_0154,18-24,High School,Under $30k,Satisfied,Satisfied,Satisfied,Very Satisfied,Neutral,Agree,Agree,Often,3
+RESP_0155,65+,Bachelor's,$75k-$100k,Satisfied,Very Satisfied,Neutral,Neutral,Neutral,Neutral,Disagree,Always,3
+RESP_0156,45-54,Master's,$50k-$75k,Very Satisfied,Satisfied,Satisfied,Satisfied,Disagree,Neutral,Strongly Disagree,Often,5
+RESP_0157,18-24,High School,$75k-$100k,Satisfied,Satisfied,Dissatisfied,Dissatisfied,Agree,Neutral,Strongly Agree,Often,6
+RESP_0158,65+,Bachelor's,Over $100k,Satisfied,Dissatisfied,Satisfied,Very Satisfied,Neutral,Neutral,Agree,Often,2
+RESP_0159,18-24,Bachelor's,Over $100k,Very Satisfied,Satisfied,Satisfied,Very Satisfied,Agree,Neutral,Agree,Often,5
+RESP_0160,55-64,Bachelor's,Under $30k,Neutral,Satisfied,Satisfied,Dissatisfied,Disagree,Strongly Disagree,Neutral,Often,5
+RESP_0161,18-24,Bachelor's,Over $100k,Very Satisfied,Satisfied,Very Dissatisfied,Neutral,Disagree,Neutral,Agree,Often,0
+RESP_0162,45-54,PhD,$75k-$100k,Satisfied,Dissatisfied,Neutral,Very Dissatisfied,Agree,Neutral,Neutral,Often,5
+RESP_0163,35-44,Some College,$75k-$100k,Satisfied,Neutral,Dissatisfied,Satisfied,Agree,Agree,Agree,Often,2
+RESP_0164,25-34,Master's,Under $30k,Satisfied,Satisfied,Dissatisfied,Neutral,Neutral,Strongly Disagree,Strongly Agree,Always,6
+RESP_0165,45-54,Some College,$30k-$50k,Satisfied,Satisfied,Dissatisfied,Satisfied,Strongly Agree,Strongly Agree,Strongly Agree,Always,3
+RESP_0166,45-54,Some College,Over $100k,Satisfied,Very Satisfied,Satisfied,Very Dissatisfied,Neutral,Neutral,Neutral,Often,8
+RESP_0167,55-64,PhD,$30k-$50k,Very Satisfied,Very Dissatisfied,Satisfied,Satisfied,Agree,Neutral,Agree,Always,1
+RESP_0168,55-64,Master's,$30k-$50k,Satisfied,Satisfied,Satisfied,Satisfied,Agree,Strongly Disagree,Strongly Agree,Always,9
+RESP_0169,35-44,Some College,$50k-$75k,Very Satisfied,Satisfied,Neutral,Satisfied,Strongly Agree,Agree,Neutral,Often,7
+RESP_0170,35-44,Bachelor's,Over $100k,Satisfied,Very Satisfied,Satisfied,Satisfied,Agree,Agree,Disagree,Always,6
+RESP_0171,45-54,High School,$50k-$75k,Satisfied,Satisfied,Very Satisfied,Dissatisfied,Agree,Strongly Agree,Strongly Agree,Sometimes,6
+RESP_0172,45-54,Some College,Over $100k,Satisfied,Satisfied,Satisfied,Satisfied,Agree,Neutral,Strongly Agree,Often,5
+RESP_0173,25-34,Bachelor's,$30k-$50k,Very Satisfied,Satisfied,Satisfied,Satisfied,Neutral,Neutral,Agree,Often,2
+RESP_0174,35-44,Bachelor's,$30k-$50k,Satisfied,Satisfied,Very Satisfied,Satisfied,Strongly Agree,Agree,Neutral,Often,8
+RESP_0175,35-44,Bachelor's,$50k-$75k,Dissatisfied,Satisfied,Very Satisfied,Dissatisfied,Neutral,Agree,Agree,Often,9
+RESP_0176,65+,Bachelor's,$75k-$100k,Very Satisfied,Dissatisfied,Neutral,Satisfied,Strongly Agree,Strongly Agree,Agree,Always,10
+RESP_0177,35-44,Some College,$50k-$75k,Satisfied,Satisfied,Satisfied,Very Satisfied,Neutral,Disagree,Agree,Sometimes,7
+RESP_0178,25-34,High School,$30k-$50k,Satisfied,Satisfied,Satisfied,Very Satisfied,Strongly Agree,Agree,Agree,Always,6
+RESP_0179,35-44,Some College,$30k-$50k,Satisfied,Satisfied,Satisfied,Satisfied,Neutral,Strongly Disagree,Agree,Often,6
+RESP_0180,55-64,Master's,$30k-$50k,Very Satisfied,Satisfied,Very Satisfied,Neutral,Strongly Agree,Neutral,Agree,Always,7
+RESP_0181,55-64,Master's,$75k-$100k,Satisfied,Satisfied,Neutral,Neutral,Agree,Disagree,Strongly Agree,Often,8
+RESP_0182,55-64,Some College,$50k-$75k,Satisfied,Satisfied,Satisfied,Dissatisfied,Neutral,Agree,Agree,Often,5
+RESP_0183,55-64,High School,Under $30k,Satisfied,Dissatisfied,Satisfied,Neutral,Neutral,Agree,Neutral,Often,9
+RESP_0184,25-34,Bachelor's,Under $30k,Dissatisfied,Very Satisfied,Neutral,Dissatisfied,Strongly Agree,Strongly Disagree,Agree,Often,5
+RESP_0185,35-44,Bachelor's,$50k-$75k,Satisfied,Neutral,Satisfied,Neutral,Neutral,Neutral,Disagree,Sometimes,6
+RESP_0186,55-64,Some College,Over $100k,Satisfied,Neutral,Neutral,Very Satisfied,Neutral,Neutral,Agree,Often,10
+RESP_0187,25-34,Bachelor's,$50k-$75k,Satisfied,Very Satisfied,Dissatisfied,Very Satisfied,Neutral,Disagree,Strongly Agree,Rarely,9
+RESP_0188,25-34,PhD,Under $30k,Very Satisfied,Very Satisfied,Very Satisfied,Very Satisfied,Strongly Agree,Strongly Disagree,Agree,Often,7
+RESP_0189,55-64,Bachelor's,$50k-$75k,Very Satisfied,Dissatisfied,Neutral,Dissatisfied,Neutral,Neutral,Neutral,Always,5
+RESP_0190,55-64,Some College,$75k-$100k,Very Satisfied,Very Satisfied,Satisfied,Very Satisfied,Neutral,Agree,Neutral,Rarely,4
+RESP_0191,65+,Bachelor's,$50k-$75k,Satisfied,Satisfied,Satisfied,Dissatisfied,Strongly Agree,Neutral,Disagree,Often,1
+RESP_0192,65+,High School,$30k-$50k,Neutral,Satisfied,Very Satisfied,Satisfied,Strongly Agree,Neutral,Neutral,Always,8
+RESP_0193,25-34,High School,$75k-$100k,Very Satisfied,Dissatisfied,Very Satisfied,Satisfied,Neutral,Strongly Agree,Agree,Sometimes,6
+RESP_0194,65+,Master's,$75k-$100k,Very Satisfied,Satisfied,Satisfied,Neutral,Strongly Agree,Strongly Disagree,Agree,Often,7
+RESP_0195,18-24,Some College,$30k-$50k,Neutral,Satisfied,Satisfied,Very Satisfied,Neutral,Agree,Neutral,Sometimes,6
+RESP_0196,45-54,Some College,$30k-$50k,Dissatisfied,Satisfied,Neutral,Neutral,Disagree,Neutral,Neutral,Often,6
+RESP_0197,25-34,Bachelor's,$50k-$75k,Very Satisfied,Satisfied,Satisfied,Satisfied,Strongly Agree,Strongly Agree,Agree,Sometimes,7
+RESP_0198,25-34,Master's,$75k-$100k,Very Satisfied,Satisfied,Very Satisfied,Dissatisfied,Strongly Agree,Neutral,Agree,Often,9
+RESP_0199,65+,Master's,Over $100k,Satisfied,Very Satisfied,Satisfied,Very Satisfied,Neutral,Agree,Strongly Agree,Often,0
+RESP_0200,25-34,High School,$50k-$75k,Dissatisfied,Neutral,Very Dissatisfied,Neutral,Disagree,Strongly Disagree,Neutral,Always,8
