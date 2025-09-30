@@ -1,0 +1,10 @@
+{
+  "spectrum_analyzer": {
+    "analysis_count": 2,
+    "preferred_visualizations": {
+      "line_plot": 2,
+      "scatter_plot": 2
+    },
+    "common_patterns": []
+  }
+}

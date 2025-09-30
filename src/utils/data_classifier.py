@@ -21,22 +21,22 @@ class DataClassifier:
         return {
             "spectrum_analyzer": {
                 "required_columns": ["frequency", "power"],
-                "optional_columns": ["phase", "snr", "harmonic"],
+                "optional_columns": ["phase", "snr", "harmonic", "frequency_hz", "frequency_ghz", "power_dbm", "noise_floor"],
                 "suggested_plots": ["line", "scatter"],
                 "template": "spectrum_analyzer",
                 "description": "Frequency domain analysis data"
             },
             "oscilloscope": {
                 "required_columns": ["time", "voltage", "channel"],
-                "optional_columns": ["rms", "peak", "frequency"],
+                "optional_columns": ["rms", "peak", "frequency", "time_s", "time_ns", "voltage_v", "pulse_amplitude"],
                 "suggested_plots": ["line", "scatter"],
                 "template": "oscilloscope",
                 "description": "Time domain signal analysis data"
             },
             "optical_measurements": {
                 "required_columns": ["device_type", "power", "wavelength"],
-                "optional_columns": ["temperature", "bias", "gain", "efficiency"],
-                "suggested_plots": ["box", "violin", "scatter", "bar"],
+                "optional_columns": ["temperature", "bias", "gain", "efficiency", "wavelength_nm", "insertion_loss", "return_loss", "polarization_dependent_loss"],
+                "suggested_plots": ["box", "violin", "scatter", "bar", "line"],
                 "template": "optical_measurements",
                 "description": "Optical device characterization data"
             },
@@ -60,6 +60,27 @@ class DataClassifier:
                 "suggested_plots": ["line", "area", "bar"],
                 "template": "engineering_metrics",
                 "description": "Production and business metrics data"
+            },
+            "laser_characterization": {
+                "required_columns": ["current", "power"],
+                "optional_columns": ["current_ma", "optical_power_mw", "wavelength_nm", "efficiency", "threshold_current"],
+                "suggested_plots": ["line", "scatter"],
+                "template": "laser_characterization",
+                "description": "Laser characterization and performance data"
+            },
+            "fiber_optic_test": {
+                "required_columns": ["distance", "loss"],
+                "optional_columns": ["distance_km", "total_loss_db", "connector_loss", "splice_loss", "backscatter_power"],
+                "suggested_plots": ["line", "scatter"],
+                "template": "fiber_optic_test",
+                "description": "Fiber optic test and OTDR data"
+            },
+            "optical_network": {
+                "required_columns": ["timestamp", "channel_power"],
+                "optional_columns": ["timestamp", "average_channel_power_dbm", "osnr", "ber", "utilization"],
+                "suggested_plots": ["line", "heatmap", "scatter"],
+                "template": "optical_network",
+                "description": "Optical network monitoring and performance data"
             }
         }
     

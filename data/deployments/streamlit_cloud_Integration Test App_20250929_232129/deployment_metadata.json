@@ -1,0 +1,15 @@
+{
+  "deployment_id": "streamlit_cloud_Integration Test App_20250929_232129",
+  "app_name": "Integration Test App",
+  "deployment_type": "Streamlit Cloud",
+  "created_at": "2025-09-29T23:21:29.087303",
+  "metadata": {
+    "version_id": "v20250929_232129_4c28d272",
+    "session_id": "integration_test_session"
+  },
+  "files": [
+    "requirements.txt",
+    "packages.txt",
+    "streamlit_config.toml"
+  ]
+}
