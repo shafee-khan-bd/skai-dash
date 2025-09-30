@@ -14,6 +14,8 @@ sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
 
 from ui.chatbot_sidebar import ChatbotSidebar
 from ui.visualization_engine import VisualizationEngine
+from ui.visualization_controller import VisualizationController
+from ui.debug_panel import DebugPanel
 from agents.data_analyzer import LibraryFirstDataAnalyzer
 from agents.code_generator import DynamicCodeGenerator
 from core.ollama_client import OllamaClient
@@ -45,8 +47,10 @@ class SKAIDashApp:
         
         self.chatbot = ChatbotSidebar(self.data_analyzer)
         self.viz_engine = VisualizationEngine()
+        self.visualization_controller = VisualizationController(self.ai_client)
         self.code_generator = DynamicCodeGenerator(self.ai_client)
         self.code_executor = CodeExecutor()
+        self.debug_panel = DebugPanel()
         
         # Initialize session and context management
         self.session_manager = SessionManager()
@@ -113,56 +117,41 @@ class SKAIDashApp:
         
         with col2:
             self.render_data_info_area()
+            
+        # Add debug panel at the bottom
+        st.markdown("---")
+        self.debug_panel.render_debug_panel()
     
     def render_visualization_area(self):
         """Render the main visualization area"""
+        print(f"🔍 [DEBUG] MainApp.render_visualization_area called")
         st.markdown("### 📊 Visualization Dashboard")
         
-        if st.session_state.current_data is not None:
-            # Show current visualization or generated dashboard
-            if st.session_state.generated_dashboard:
-                self.render_generated_dashboard()
-            elif st.session_state.current_visualization:
-                self.viz_engine.render_current_visualization()
-            else:
-                st.info("📈 Upload data and select a visualization to get started!")
-                
-                # Show data preview
-                st.markdown("#### 📋 Data Preview")
-                st.dataframe(st.session_state.current_data.head(10), use_container_width=True)
+        # Use the decoupled visualization controller
+        print(f"🔍 [DEBUG] Calling visualization_controller.render_visualization()")
+        self.visualization_controller.render_visualization()
+        
+        # Also show dashboard if available
+        print(f"🔍 [DEBUG] Checking for generated dashboard")
+        print(f"🔍 [DEBUG] Has generated_dashboard: {hasattr(st.session_state, 'generated_dashboard')}")
+        if hasattr(st.session_state, 'generated_dashboard'):
+            print(f"🔍 [DEBUG] Generated dashboard exists: {st.session_state.generated_dashboard is not None}")
+        
+        if hasattr(st.session_state, 'generated_dashboard') and st.session_state.generated_dashboard:
+            st.markdown("---")
+            print(f"🔍 [DEBUG] Rendering dashboard")
+            self.visualization_controller.render_dashboard()
         else:
             # Welcome screen
+            print(f"🔍 [DEBUG] Showing welcome screen")
             self.render_welcome_screen()
     
     def render_data_info_area(self):
         """Render data information and controls area"""
         st.markdown("### 📊 Data Information")
         
-        if st.session_state.current_data is not None:
-            df = st.session_state.current_data
-            
-            # Data summary metrics
-            col1, col2 = st.columns(2)
-            with col1:
-                st.metric("Rows", len(df))
-                st.metric("Columns", len(df.columns))
-            with col2:
-                st.metric("Missing Values", df.isnull().sum().sum())
-                st.metric("Memory Usage", f"{df.memory_usage(deep=True).sum() / 1024:.1f} KB")
-            
-            # Data types
-            st.markdown("#### 📋 Column Types")
-            numeric_cols = df.select_dtypes(include=['number']).columns.tolist()
-            categorical_cols = df.select_dtypes(include=['object', 'category']).columns.tolist()
-            
-            st.write(f"**Numeric:** {len(numeric_cols)} columns")
-            st.write(f"**Categorical:** {len(categorical_cols)} columns")
-            
-            # Show analysis results if available
-            if st.session_state.current_analysis:
-                self.render_analysis_results()
-        else:
-            st.info("📁 Upload data to see information and analysis results")
+        # Use debug panel for data preview
+        self.debug_panel.render_data_preview()
     
     def render_analysis_results(self):
         """Render analysis results"""
@@ -378,10 +367,9 @@ class SKAIDashApp:
                 st.error(f"Error executing dashboard code: {str(e)}")
     
     def handle_dashboard_request(self):
-        """Handle dashboard generation request from chatbot"""
-        if st.session_state.get('dashboard_requested', False):
-            st.session_state.dashboard_requested = False
-            self.generate_new_dashboard()
+        """Handle dashboard generation request from chatbot - now handled by event bus"""
+        # This is now handled by the VisualizationController via events
+        pass
     
     def run(self):
         """Run the main application"""

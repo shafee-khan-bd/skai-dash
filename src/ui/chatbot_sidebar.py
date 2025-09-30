@@ -14,6 +14,7 @@ from datetime import datetime
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
 
 from agents.data_analyzer import LibraryFirstDataAnalyzer
+from core.event_bus import event_bus, EventType, Event
 
 
 class ChatbotSidebar:
@@ -31,6 +32,8 @@ class ChatbotSidebar:
             st.session_state.current_filename = None
         if 'uploaded_data' not in st.session_state:
             st.session_state.uploaded_data = None
+        if 'last_uploaded_filename' not in st.session_state:
+            st.session_state.last_uploaded_filename = None
     
     def render_sidebar(self) -> None:
         """Render the enhanced chatbot sidebar"""
@@ -69,6 +72,11 @@ class ChatbotSidebar:
     def handle_file_upload(self, uploaded_file) -> None:
         """Handle uploaded file and process data"""
         try:
+            # Check if this is the same file as before
+            if uploaded_file.name == st.session_state.last_uploaded_filename:
+                print(f"🔍 [DEBUG] Same file uploaded again, skipping processing")
+                return
+            
             # Determine file type and read data
             if uploaded_file.name.endswith('.csv'):
                 df = pd.read_csv(uploaded_file)
@@ -78,14 +86,40 @@ class ChatbotSidebar:
                 st.error("Unsupported file format. Please upload CSV or Excel files.")
                 return
             
-            # Store data in session state
-            st.session_state.current_data = df
-            st.session_state.current_filename = uploaded_file.name
+            # Publish data uploaded event
+            print(f"🔍 [DEBUG] Publishing DATA_UPLOADED event")
+            print(f"🔍 [DEBUG] Data shape: {df.shape}")
+            print(f"🔍 [DEBUG] Data columns: {list(df.columns)}")
+            
+            event_bus.publish_sync(
+                EventType.DATA_UPLOADED,
+                {
+                    'data': df,
+                    'filename': uploaded_file.name,
+                    'file_size': len(df),
+                    'columns': list(df.columns)
+                },
+                'chatbot_sidebar'
+            )
+            
+            # Track the uploaded filename
+            st.session_state.last_uploaded_filename = uploaded_file.name
+            
+            print(f"🔍 [DEBUG] DATA_UPLOADED event published successfully")
             
             # Analyze the data
             with st.spinner("🔍 Analyzing your data..."):
                 analysis_result = self.data_analyzer.analyze_dataset(df, uploaded_file.name)
-                st.session_state.current_analysis = analysis_result
+                
+                # Publish analysis completed event
+                event_bus.publish_sync(
+                    EventType.ANALYSIS_COMPLETED,
+                    {
+                        'analysis': analysis_result,
+                        'filename': uploaded_file.name
+                    },
+                    'chatbot_sidebar'
+                )
             
             # Add success message to chat
             self.add_chat_message(
@@ -234,11 +268,27 @@ class ChatbotSidebar:
             return self.get_filtering_help()
         elif any(word in message_lower for word in ["export", "download", "save"]):
             return self.get_export_help()
+        elif any(word in message_lower for word in ["dashboard", "create", "generate"]):
+            return self.trigger_dashboard_creation()
         else:
             return self.get_general_data_response(message)
     
     def get_visualization_suggestions(self) -> str:
         """Get visualization suggestions based on current data"""
+        # Check if we have data but no analysis - trigger analysis
+        if st.session_state.current_data is not None and st.session_state.current_analysis is None:
+            # Trigger analysis
+            with st.spinner("🔍 Analyzing data for visualization suggestions..."):
+                analysis_result = self.data_analyzer.analyze_dataset(
+                    st.session_state.current_data, 
+                    st.session_state.current_filename or "uploaded_data"
+                )
+                st.session_state.current_analysis = analysis_result
+            
+            # Force a rerun to update the interface
+            st.rerun()
+        
+        # Now check for analysis results
         if st.session_state.current_analysis:
             suggestions = st.session_state.current_analysis['data_classification'].get('visualization_suggestions', [])
             
@@ -255,8 +305,65 @@ class ChatbotSidebar:
         else:
             return "📊 I can suggest visualizations once your data is analyzed. Please wait a moment..."
     
+    def trigger_dashboard_creation(self) -> str:
+        """Trigger dashboard creation"""
+        # Check if we have data but no analysis - trigger analysis first
+        if st.session_state.current_data is not None and st.session_state.current_analysis is None:
+            # Trigger analysis
+            with st.spinner("🔍 Analyzing data for dashboard creation..."):
+                analysis_result = self.data_analyzer.analyze_dataset(
+                    st.session_state.current_data, 
+                    st.session_state.current_filename or "uploaded_data"
+                )
+                st.session_state.current_analysis = analysis_result
+            
+            # Force a rerun to update the interface
+            st.rerun()
+        
+        # Now trigger dashboard creation
+        if hasattr(st.session_state, 'current_data') and st.session_state.current_data is not None:
+            # Publish dashboard request event
+            event_bus.publish_sync(
+                EventType.DASHBOARD_REQUESTED,
+                {
+                    'data': st.session_state.current_data,
+                    'analysis': getattr(st.session_state, 'current_analysis', {}),
+                    'timestamp': datetime.now().isoformat()
+                },
+                'chatbot_sidebar'
+            )
+            
+            return """
+            🎨 **Creating your dashboard...**
+            
+            I'm generating a custom interactive dashboard based on your data analysis.
+            This will include:
+            - Interactive visualizations
+            - Data filtering controls
+            - Professional styling
+            - Export capabilities
+            
+            Please wait while I create your dashboard!
+            """
+        else:
+            return "🎨 I can create a dashboard once your data is analyzed. Please upload data first."
+    
     def get_analysis_insights(self) -> str:
         """Get analysis insights"""
+        # Check if we have data but no analysis - trigger analysis
+        if st.session_state.current_data is not None and st.session_state.current_analysis is None:
+            # Trigger analysis
+            with st.spinner("🔍 Analyzing data for insights..."):
+                analysis_result = self.data_analyzer.analyze_dataset(
+                    st.session_state.current_data, 
+                    st.session_state.current_filename or "uploaded_data"
+                )
+                st.session_state.current_analysis = analysis_result
+            
+            # Force a rerun to update the interface
+            st.rerun()
+        
+        # Now check for analysis results
         if st.session_state.current_analysis:
             analysis = st.session_state.current_analysis
             classification = analysis['data_classification']
@@ -392,24 +499,47 @@ class ChatbotSidebar:
     
     def render_visualization_suggestions(self):
         """Render visualization suggestion buttons"""
-        if st.session_state.current_data is not None and st.session_state.current_analysis:
-            st.markdown("### 📊 Quick Visualizations")
-            
-            suggestions = st.session_state.current_analysis['data_classification'].get('visualization_suggestions', [])
-            
-            for suggestion in suggestions[:3]:
-                plot_type = suggestion['plot_type']
-                if st.button(f"📈 {plot_type.title()}", use_container_width=True):
-                    self.create_visualization(plot_type)
+        if st.session_state.current_data is not None:
+            # Check if we need to trigger analysis
+            if st.session_state.current_analysis is None:
+                if st.button("🔍 Analyze Data for Visualizations", use_container_width=True):
+                    with st.spinner("🔍 Analyzing data..."):
+                        analysis_result = self.data_analyzer.analyze_dataset(
+                            st.session_state.current_data, 
+                            st.session_state.current_filename or "uploaded_data"
+                        )
+                        st.session_state.current_analysis = analysis_result
+                    st.rerun()
+            else:
+                st.markdown("### 📊 Quick Visualizations")
+                
+                suggestions = st.session_state.current_analysis['data_classification'].get('visualization_suggestions', [])
+                
+                for suggestion in suggestions[:3]:
+                    plot_type = suggestion['plot_type']
+                    if st.button(f"📈 {plot_type.title()}", use_container_width=True):
+                        self.create_visualization(plot_type)
     
     def create_visualization(self, plot_type: str):
         """Create visualization based on plot type"""
-        if st.session_state.current_data is not None:
-            # Store visualization request
-            st.session_state.visualization_request = {
-                "plot_type": plot_type,
-                "timestamp": datetime.now().isoformat()
-            }
+        print(f"🔍 [DEBUG] ChatbotSidebar.create_visualization called with plot_type={plot_type}")
+        print(f"🔍 [DEBUG] Has current_data: {hasattr(st.session_state, 'current_data')}")
+        print(f"🔍 [DEBUG] Current data is not None: {getattr(st.session_state, 'current_data', None) is not None}")
+        
+        if hasattr(st.session_state, 'current_data') and st.session_state.current_data is not None:
+            print(f"🔍 [DEBUG] Publishing visualization request event")
+            # Publish visualization request event
+            event_bus.publish_sync(
+                EventType.VISUALIZATION_REQUESTED,
+                {
+                    'plot_type': plot_type,
+                    'data': st.session_state.current_data,
+                    'timestamp': datetime.now().isoformat()
+                },
+                'chatbot_sidebar'
+            )
+            
+            print(f"🔍 [DEBUG] Event published successfully")
             
             # Add message to chat
             self.add_chat_message(
@@ -418,5 +548,12 @@ class ChatbotSidebar:
                 f"📊 The visualization will appear in the main dashboard area."
             )
             
+            print(f"🔍 [DEBUG] Triggering rerun")
             st.rerun()
+        else:
+            print(f"🔍 [DEBUG] No data available for visualization")
+            self.add_chat_message(
+                "assistant",
+                "❌ No data available. Please upload data first."
+            )
 
