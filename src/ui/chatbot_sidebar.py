@@ -262,6 +262,8 @@ class ChatbotSidebar:
         
         if any(word in message_lower for word in ["visualization", "plot", "chart", "graph"]):
             return self.get_visualization_suggestions()
+        elif any(word in message_lower for word in ["dropdown", "widget", "control", "axis", "color", "filter"]):
+            return self.handle_widget_request(message)
         elif any(word in message_lower for word in ["analyze", "analysis", "insights", "pattern"]):
             return self.get_analysis_insights()
         elif any(word in message_lower for word in ["filter", "subset", "select"]):
@@ -347,6 +349,46 @@ class ChatbotSidebar:
             """
         else:
             return "🎨 I can create a dashboard once your data is analyzed. Please upload data first."
+    
+    def handle_widget_request(self, message: str) -> str:
+        """Handle requests for widget controls"""
+        message_lower = message.lower()
+        
+        # Determine plot type from context
+        plot_type = "box"  # Default, could be enhanced with context analysis
+        
+        if hasattr(st.session_state, 'current_visualization') and st.session_state.current_visualization:
+            plot_type = st.session_state.current_visualization.get('type', 'box')
+        
+        # Extract specific widget requests
+        if any(word in message_lower for word in ["x axis", "x-axis", "x variable"]):
+            widget_type = "x_axis_selector"
+        elif any(word in message_lower for word in ["y axis", "y-axis", "y variable"]):
+            widget_type = "y_axis_selector"
+        elif any(word in message_lower for word in ["color", "colour", "color by"]):
+            widget_type = "color_by"
+        else:
+            widget_type = "multiple"
+        
+        # Create visualization with widget controls
+        if hasattr(st.session_state, 'current_data') and st.session_state.current_data is not None:
+            self.create_visualization(plot_type, message)
+            
+            return f"""
+            🎛️ **Adding Widget Controls**
+            
+            I'm creating a {plot_type} plot with interactive controls based on your request:
+            "{message}"
+            
+            You'll be able to:
+            - Choose X and Y axis variables
+            - Set color by different columns
+            - Filter and customize the visualization
+            
+            The controls will appear in the sidebar!
+            """
+        else:
+            return "🎛️ I can add widget controls once your data is loaded. Please upload data first."
     
     def get_analysis_insights(self) -> str:
         """Get analysis insights"""
@@ -520,9 +562,10 @@ class ChatbotSidebar:
                     if st.button(f"📈 {plot_type.title()}", use_container_width=True):
                         self.create_visualization(plot_type)
     
-    def create_visualization(self, plot_type: str):
+    def create_visualization(self, plot_type: str, user_request: str = None):
         """Create visualization based on plot type"""
         print(f"🔍 [DEBUG] ChatbotSidebar.create_visualization called with plot_type={plot_type}")
+        print(f"🔍 [DEBUG] User request: {user_request}")
         print(f"🔍 [DEBUG] Has current_data: {hasattr(st.session_state, 'current_data')}")
         print(f"🔍 [DEBUG] Current data is not None: {getattr(st.session_state, 'current_data', None) is not None}")
         
@@ -534,6 +577,7 @@ class ChatbotSidebar:
                 {
                     'plot_type': plot_type,
                     'data': st.session_state.current_data,
+                    'user_request': user_request or f"Create a {plot_type} plot",
                     'timestamp': datetime.now().isoformat()
                 },
                 'chatbot_sidebar'
@@ -542,10 +586,11 @@ class ChatbotSidebar:
             print(f"🔍 [DEBUG] Event published successfully")
             
             # Add message to chat
+            request_text = f" with custom controls" if user_request and any(word in user_request.lower() for word in ["dropdown", "widget", "control", "axis", "color"]) else ""
             self.add_chat_message(
                 "assistant",
-                f"🎨 Creating {plot_type} visualization for your data...\n\n"
-                f"📊 The visualization will appear in the main dashboard area."
+                f"🎨 Creating {plot_type} visualization{request_text} for your data...\n\n"
+                f"📊 The visualization will appear in the main dashboard area with interactive controls."
             )
             
             print(f"🔍 [DEBUG] Triggering rerun")

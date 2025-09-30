@@ -15,6 +15,7 @@ sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
 from ui.chatbot_sidebar import ChatbotSidebar
 from ui.visualization_engine import VisualizationEngine
 from ui.visualization_controller import VisualizationController
+from ui.dynamic_visualization_controller import DynamicVisualizationController
 from ui.debug_panel import DebugPanel
 from agents.data_analyzer import LibraryFirstDataAnalyzer
 from agents.code_generator import DynamicCodeGenerator
@@ -48,6 +49,7 @@ class SKAIDashApp:
         self.chatbot = ChatbotSidebar(self.data_analyzer)
         self.viz_engine = VisualizationEngine()
         self.visualization_controller = VisualizationController(self.ai_client)
+        self.dynamic_visualization_controller = DynamicVisualizationController(self.ai_client)
         self.code_generator = DynamicCodeGenerator(self.ai_client)
         self.code_executor = CodeExecutor()
         self.debug_panel = DebugPanel()
@@ -127,9 +129,9 @@ class SKAIDashApp:
         print(f"🔍 [DEBUG] MainApp.render_visualization_area called")
         st.markdown("### 📊 Visualization Dashboard")
         
-        # Use the decoupled visualization controller
-        print(f"🔍 [DEBUG] Calling visualization_controller.render_visualization()")
-        self.visualization_controller.render_visualization()
+        # Use the dynamic visualization controller for enhanced functionality
+        print(f"🔍 [DEBUG] Calling dynamic_visualization_controller.render_visualization_with_widgets()")
+        self.dynamic_visualization_controller.render_visualization_with_widgets()
         
         # Also show dashboard if available
         print(f"🔍 [DEBUG] Checking for generated dashboard")
