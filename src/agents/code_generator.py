@@ -13,13 +13,13 @@ from datetime import datetime
 from streamlit_templates import StreamlitTemplateLibrary
 from widget_generator import WidgetGenerator
 from plot_library_manager import PlotLibraryManager
-from core.ollama_client import OllamaClient
+from core.ai_client import AIClient
 
 
 class DynamicCodeGenerator:
     """Library-first code generator with minimal AI usage"""
     
-    def __init__(self, ai_client: Optional[OllamaClient] = None):
+    def __init__(self, ai_client: Optional[AIClient] = None):
         self.template_library = StreamlitTemplateLibrary()
         self.widget_generator = WidgetGenerator()
         self.plot_manager = PlotLibraryManager()

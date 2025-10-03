@@ -9,7 +9,7 @@ import pandas as pd
 from typing import Dict, List, Any, Optional, Tuple
 from dataclasses import dataclass
 
-from core.ollama_client import OllamaClient
+from core.ai_client import AIClient
 from utils.plot_library_manager import PlotLibraryManager
 from utils.widget_generator import WidgetGenerator
 
@@ -27,7 +27,7 @@ class WidgetSuggestion:
 class AdaptiveWidgetAgent:
     """AI-powered adaptive widget generator"""
     
-    def __init__(self, ai_client: Optional[OllamaClient] = None):
+    def __init__(self, ai_client: Optional[AIClient] = None):
         self.ai_client = ai_client
         self.plot_manager = PlotLibraryManager()
         self.widget_generator = WidgetGenerator()

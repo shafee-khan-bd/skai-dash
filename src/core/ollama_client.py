@@ -13,14 +13,24 @@ import yaml
 
 
 class OllamaClient:
-    """Client for interacting with Ollama API with flexible endpoint support"""
+    """Client for interacting with AI models - supports both Ollama and OpenAI-compatible APIs"""
     
     def __init__(self, config_path: str = "config.yaml"):
         self.logger = logging.getLogger(__name__)
         self.config = self._load_config(config_path)
-        self.endpoints = self.config.get("ollama", {}).get("endpoints", {})
-        self.default_options = self.config.get("ollama", {}).get("default_options", {})
-        self.current_endpoint = "primary"
+        
+        # Support both old and new config formats
+        if "ai_models" in self.config:
+            # New format
+            self.ai_models = self.config.get("ai_models", {})
+            self.active_model = self.ai_models.get("active", "primary")
+            self.default_options = self.ai_models.get("default_options", {})
+        else:
+            # Legacy format
+            self.ai_models = {"primary": self.config.get("ollama", {}).get("endpoints", {}).get("primary", {})}
+            self.active_model = "primary"
+            self.default_options = self.config.get("ollama", {}).get("default_options", {})
+        
         self.session = requests.Session()
         self.session.headers.update({"Content-Type": "application/json"})
     

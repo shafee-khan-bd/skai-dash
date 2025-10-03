@@ -10,13 +10,13 @@ sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'utils'))
 from typing import Dict, List, Any, Optional
 import pandas as pd
 from data_classifier import DataClassifier
-from core.ollama_client import OllamaClient
+from core.ai_client import AIClient
 
 
 class LibraryFirstDataAnalyzer:
     """Library-first data analyzer with minimal AI usage"""
     
-    def __init__(self, ai_client: Optional[OllamaClient] = None):
+    def __init__(self, ai_client: Optional[AIClient] = None):
         self.data_classifier = DataClassifier()
         self.ai_client = ai_client
         self.analysis_cache = {}

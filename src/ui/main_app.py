@@ -19,7 +19,7 @@ from ui.dynamic_visualization_controller import DynamicVisualizationController
 from ui.debug_panel import DebugPanel
 from agents.data_analyzer import LibraryFirstDataAnalyzer
 from agents.code_generator import DynamicCodeGenerator
-from core.ollama_client import OllamaClient
+from core.ai_client import AIClient
 from core.code_executor import CodeExecutor
 from core.session_manager import SessionManager
 from core.performance_optimizer import PerformanceOptimizer
@@ -39,7 +39,7 @@ class SKAIDashApp:
         
         # Initialize components
         try:
-            self.ai_client = OllamaClient()
+            self.ai_client = AIClient()
             self.data_analyzer = LibraryFirstDataAnalyzer(self.ai_client)
         except Exception as e:
             st.warning(f"AI client unavailable: {e}. Running in offline mode.")
