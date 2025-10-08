@@ -3,7 +3,7 @@ agents:
   response_max_tokens: 500
   temperature: 0.7
 ai_models:
-  active: temporary
+  active: primary
   default_options:
     max_tokens: 500
     stream: false
@@ -21,7 +21,7 @@ ai_models:
     model: hf.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF:Q4_K_M
     timeout: 120
     type: ollama
-    url: http://10.1.10.158:11434
+    url: http://10.1.12.94:11434
   temporary:
     api_key: no-key
     api_path: /v1/chat/completions

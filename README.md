@@ -24,12 +24,77 @@ pip install -r requirements.txt
 ```
 
 ### Launch Application
+
+#### Option 1: One-Click Launcher (Recommended)
 ```bash
-# Run the Streamlit application
+# Windows - Double-click or run from command line
+launch_skai_dash.bat
+
+# Cross-platform Python launcher
+python launch.py
+```
+
+#### Option 2: Direct Launch
+```bash
+# Run the Streamlit application directly
 streamlit run src/ui/main_app.py
 
-# Or use the launcher script
+# Or use the simple launcher script
 python run_app.py
+```
+
+#### Option 3: Setup Environment
+```bash
+# Set up virtual environment and dependencies automatically
+python setup_environment.py
+```
+
+#### Option 4: Create Desktop Shortcut
+```bash
+# Create a desktop shortcut for one-click access
+python create_desktop_shortcut.py
+```
+
+### Launcher Features
+
+The launcher automatically:
+- ✅ **Creates virtual environment** at `C:\work\nubis_venv` (Windows) or `~/nubis_venv` (Linux/Mac)
+- ✅ **Installs all dependencies** from `requirements.txt`
+- ✅ **Verifies installation** of all required packages
+- ✅ **Frees up port 8501** by stopping old processes
+- ✅ **Tests AI connection** before starting
+- ✅ **Handles errors gracefully** with clear messages
+
+### Launcher Options
+
+#### Python Launcher
+```bash
+# Basic launch with automatic environment setup
+python launch.py
+
+# With debug mode
+python launch.py --debug
+
+# Custom port
+python launch.py --port 8502
+
+# Skip environment setup
+python launch.py --skip-env-check
+
+# Show help
+python launch.py --help
+```
+
+#### Batch File Launcher (Windows)
+```bash
+# One-click launch
+launch_skai_dash.bat
+
+# The batch file automatically:
+# - Creates virtual environment at C:\work\nubis_venv
+# - Installs all dependencies
+# - Tests AI connection
+# - Starts the application
 ```
 
 ## 🤖 AI Model Configuration
@@ -245,6 +310,17 @@ python switch_ai_model.py switch temporary
 1. Check virtual environment activation
 2. Verify all dependencies installed: `pip install -r requirements.txt`
 3. Check Python version: `python --version` (requires 3.8+)
+
+#### Port 8501 Already in Use
+The launcher automatically frees up port 8501 before starting. If you still have issues:
+
+```bash
+# Manual cleanup utility
+python stop_streamlit.py
+
+# Or use a different port
+python launch.py --port 8502
+```
 
 #### Data Upload Issues
 1. Check file format (CSV, XLSX, XLS only)
