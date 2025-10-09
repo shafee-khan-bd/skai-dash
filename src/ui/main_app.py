@@ -321,8 +321,6 @@ class SKAIDashApp:
                     y=y_axis,
                     color=color_by,
                     size=size_by,
-                    facet_row=facet_row,
-                    facet_col=facet_col,
                     title=f"{y_axis} vs {x_axis}"
                 )
             elif plot_type == "line":
@@ -331,8 +329,6 @@ class SKAIDashApp:
                     x=x_axis,
                     y=y_axis,
                     color=color_by,
-                    facet_row=facet_row,
-                    facet_col=facet_col,
                     title=f"{y_axis} over {x_axis}"
                 )
             elif plot_type == "bar":
@@ -341,18 +337,14 @@ class SKAIDashApp:
                     x=x_axis,
                     y=y_axis,
                     color=color_by,
-                    facet_row=facet_row,
-                    facet_col=facet_col,
                     title=f"{y_axis} by {x_axis}"
                 )
             elif plot_type == "box":
                 fig = px.box(
                     df,
-                    x=x_axis,
+                    x=x_axis if x_axis in categorical_cols else None,
                     y=y_axis,
                     color=color_by,
-                    facet_row=facet_row,
-                    facet_col=facet_col,
                     title=f"Distribution of {y_axis}"
                 )
             elif plot_type == "histogram":
@@ -360,8 +352,6 @@ class SKAIDashApp:
                     df,
                     x=x_axis,
                     color=color_by,
-                    facet_row=facet_row,
-                    facet_col=facet_col,
                     title=f"Distribution of {x_axis}"
                 )
             else:
