@@ -16,9 +16,11 @@ from ui.chatbot_sidebar import ChatbotSidebar
 from ui.visualization_engine import VisualizationEngine
 from ui.visualization_controller import VisualizationController
 from ui.dynamic_visualization_controller import DynamicVisualizationController
-from ui.debug_panel import DebugPanel
+# Debug panel removed in Sprint 4 for production
+# from ui.debug_panel import DebugPanel
 from agents.data_analyzer import LibraryFirstDataAnalyzer
 from agents.code_generator import DynamicCodeGenerator
+from agents.plot_recommender import AIPlotRecommender
 from core.ai_client import AIClient
 from core.code_executor import CodeExecutor
 from core.session_manager import SessionManager
@@ -52,7 +54,9 @@ class SKAIDashApp:
         self.dynamic_visualization_controller = DynamicVisualizationController(self.ai_client)
         self.code_generator = DynamicCodeGenerator(self.ai_client)
         self.code_executor = CodeExecutor()
-        self.debug_panel = DebugPanel()
+        # Debug panel removed for production (Sprint 4)
+        # self.debug_panel = DebugPanel()
+        self.plot_recommender = AIPlotRecommender(self.ai_client)
         
         # Initialize session and context management
         self.session_manager = SessionManager()
@@ -97,6 +101,15 @@ class SKAIDashApp:
             st.session_state.generated_dashboard = None
         if 'dashboard_code' not in st.session_state:
             st.session_state.dashboard_code = None
+        # Sprint 2: AI recommendations
+        if 'ai_recommendations' not in st.session_state:
+            st.session_state.ai_recommendations = None
+        if 'selected_recommendation_index' not in st.session_state:
+            st.session_state.selected_recommendation_index = 0
+        if 'filtered_data' not in st.session_state:
+            st.session_state.filtered_data = None
+        if 'data_was_filtered' not in st.session_state:
+            st.session_state.data_was_filtered = False
     
     def render_header(self):
         """Render application header"""
@@ -115,45 +128,362 @@ class SKAIDashApp:
         col1, col2 = st.columns([2, 1])
         
         with col1:
+            # Left column: Visualization with tabs
             self.render_visualization_area()
         
         with col2:
-            self.render_data_info_area()
-            
-        # Add debug panel at the bottom
-        st.markdown("---")
-        self.debug_panel.render_debug_panel()
+            # Right column: Data preview with filters
+            self.render_data_preview_area()
     
     def render_visualization_area(self):
-        """Render the main visualization area"""
-        print(f"🔍 [DEBUG] MainApp.render_visualization_area called")
+        """Render the main visualization area with tabs"""
         st.markdown("### 📊 Visualization Dashboard")
         
-        # Use the dynamic visualization controller for enhanced functionality
-        print(f"🔍 [DEBUG] Calling dynamic_visualization_controller.render_visualization_with_widgets()")
-        self.dynamic_visualization_controller.render_visualization_with_widgets()
-        
-        # Also show dashboard if available
-        print(f"🔍 [DEBUG] Checking for generated dashboard")
-        print(f"🔍 [DEBUG] Has generated_dashboard: {hasattr(st.session_state, 'generated_dashboard')}")
-        if hasattr(st.session_state, 'generated_dashboard'):
-            print(f"🔍 [DEBUG] Generated dashboard exists: {st.session_state.generated_dashboard is not None}")
-        
-        if hasattr(st.session_state, 'generated_dashboard') and st.session_state.generated_dashboard:
-            st.markdown("---")
-            print(f"🔍 [DEBUG] Rendering dashboard")
-            self.visualization_controller.render_dashboard()
-        else:
-            # Welcome screen
-            print(f"🔍 [DEBUG] Showing welcome screen")
+        # Check if data is loaded
+        if st.session_state.current_data is None:
             self.render_welcome_screen()
+            return
+        
+        # Create tabs for AI Recommended and Manual Selection
+        tab1, tab2 = st.tabs(["🤖 AI Recommended", "📚 Plot Library"])
+        
+        with tab1:
+            # Tab 1: AI-recommended plot with pre-filled parameters
+            self.render_ai_recommended_plot()
+        
+        with tab2:
+            # Tab 2: Manual plot selection from library
+            self.render_manual_plot_selector()
+    
+    def render_ai_recommended_plot(self):
+        """Render AI-recommended plot in Tab 1"""
+        # Get or generate AI recommendations
+        if st.session_state.ai_recommendations is None and st.session_state.current_data is not None:
+            self._generate_ai_recommendations()
+        
+        # Show recommendations and plot
+        if st.session_state.ai_recommendations:
+            recommendations = st.session_state.ai_recommendations
+            
+            # Show top 3 recommendations with selection
+            st.markdown("**AI Recommendations:**")
+            
+            # Display recommendation options
+            rec_options = []
+            for i, rec in enumerate(recommendations[:3]):
+                rec_options.append(
+                    f"{rec.plot_type.title()} - {rec.reasoning} (Confidence: {rec.confidence:.0%})"
+                )
+            
+            selected_index = st.radio(
+                "Select plot type:",
+                range(len(rec_options)),
+                format_func=lambda x: rec_options[x],
+                key="ai_rec_selector"
+            )
+            
+            st.session_state.selected_recommendation_index = selected_index
+            selected_rec = recommendations[selected_index]
+            
+            # Show "Update Recommendation" button if data was filtered
+            if st.session_state.data_was_filtered:
+                if st.button("🔄 Update AI Recommendation", use_container_width=True):
+                    self._update_recommendations_for_filtered_data()
+                    st.rerun()
+            
+            # Create plot with AI-recommended parameters
+            self._render_recommended_plot(selected_rec)
+        else:
+            # No recommendations yet
+            if st.session_state.current_data is not None:
+                if st.button("🤖 Get AI Recommendations", use_container_width=True):
+                    self._generate_ai_recommendations()
+                    st.rerun()
+            else:
+                st.info("📤 Upload a file to get AI-powered plot recommendations")
+    
+    def _generate_ai_recommendations(self):
+        """Generate AI plot recommendations for current data"""
+        if st.session_state.current_data is None:
+            return
+        
+        with st.spinner("🤖 AI is analyzing your data..."):
+            domain = None
+            if st.session_state.current_analysis:
+                domain = st.session_state.current_analysis.get('data_classification', {}).get('detected_domain')
+            
+            recommendations = self.plot_recommender.get_recommendations(
+                st.session_state.current_data,
+                domain=domain,
+                top_n=3
+            )
+            
+            st.session_state.ai_recommendations = recommendations
+            print(f"[INFO] Generated {len(recommendations)} AI recommendations")
+    
+    def _update_recommendations_for_filtered_data(self):
+        """Update recommendations when data is filtered"""
+        if not st.session_state.filtered_data:
+            return
+        
+        original_df = st.session_state.current_data
+        filtered_df = st.session_state.filtered_data
+        
+        previous_rec = None
+        if st.session_state.ai_recommendations:
+            previous_rec = st.session_state.ai_recommendations[st.session_state.selected_recommendation_index]
+        
+        should_update, new_recommendations = self.plot_recommender.recommend_for_filtered_data(
+            original_df, filtered_df, previous_rec, top_n=3
+        )
+        
+        if should_update:
+            st.session_state.ai_recommendations = new_recommendations
+            st.info("✨ AI updated recommendations based on filtered data!")
+    
+    def _render_recommended_plot(self, recommendation):
+        """Render plot based on AI recommendation with sidebar controls"""
+        import plotly.express as px
+        import plotly.graph_objects as go
+        
+        df = st.session_state.filtered_data if st.session_state.filtered_data is not None else st.session_state.current_data
+        
+        if df is None:
+            st.warning("No data available")
+            return
+        
+        # Add sidebar controls for plot parameters
+        with st.sidebar:
+            st.markdown("---")
+            st.markdown("### 🎨 Plot Controls")
+            
+            # Get column lists
+            numeric_cols = df.select_dtypes(include=['number']).columns.tolist()
+            categorical_cols = df.select_dtypes(include=['object', 'category']).columns.tolist()
+            all_cols = df.columns.tolist()
+            
+            # X-Axis control
+            x_axis = st.selectbox(
+                "X-Axis",
+                options=all_cols,
+                index=all_cols.index(recommendation.x_axis) if recommendation.x_axis and recommendation.x_axis in all_cols else 0,
+                key="sidebar_x_axis"
+            )
+            
+            # Y-Axis control
+            y_axis = st.selectbox(
+                "Y-Axis",
+                options=numeric_cols,
+                index=numeric_cols.index(recommendation.y_axis) if recommendation.y_axis and recommendation.y_axis in numeric_cols else 0,
+                key="sidebar_y_axis"
+            ) if numeric_cols else None
+            
+            # Color By control
+            color_options = ["None"] + categorical_cols + numeric_cols
+            default_color_idx = 0
+            if recommendation.color_by and recommendation.color_by in color_options:
+                default_color_idx = color_options.index(recommendation.color_by)
+            
+            color_by = st.selectbox(
+                "Color By",
+                options=color_options,
+                index=default_color_idx,
+                key="sidebar_color"
+            )
+            color_by = None if color_by == "None" else color_by
+            
+            # Size By control (for scatter plots)
+            if recommendation.plot_type == "scatter":
+                size_options = ["None"] + numeric_cols
+                size_by = st.selectbox(
+                    "Size By",
+                    options=size_options,
+                    index=0,
+                    key="sidebar_size"
+                )
+                size_by = None if size_by == "None" else size_by
+            else:
+                size_by = None
+            
+            # Facet controls (for advanced users)
+            with st.expander("Advanced Options"):
+                facet_options = ["None"] + categorical_cols
+                
+                facet_row = st.selectbox(
+                    "Facet Row",
+                    options=facet_options,
+                    index=0,
+                    key="sidebar_facet_row"
+                )
+                facet_row = None if facet_row == "None" else facet_row
+                
+                facet_col = st.selectbox(
+                    "Facet Column",
+                    options=facet_options,
+                    index=0,
+                    key="sidebar_facet_col"
+                )
+                facet_col = None if facet_col == "None" else facet_col
+        
+        # Use sidebar selections, fallback to AI recommendations
+        try:
+            # Create plot based on recommendation and user overrides
+            plot_type = recommendation.plot_type
+            
+            if plot_type == "scatter":
+                fig = px.scatter(
+                    df, 
+                    x=x_axis, 
+                    y=y_axis,
+                    color=color_by,
+                    size=size_by,
+                    facet_row=facet_row,
+                    facet_col=facet_col,
+                    title=f"{y_axis} vs {x_axis}"
+                )
+            elif plot_type == "line":
+                fig = px.line(
+                    df,
+                    x=x_axis,
+                    y=y_axis,
+                    color=color_by,
+                    facet_row=facet_row,
+                    facet_col=facet_col,
+                    title=f"{y_axis} over {x_axis}"
+                )
+            elif plot_type == "bar":
+                fig = px.bar(
+                    df,
+                    x=x_axis,
+                    y=y_axis,
+                    color=color_by,
+                    facet_row=facet_row,
+                    facet_col=facet_col,
+                    title=f"{y_axis} by {x_axis}"
+                )
+            elif plot_type == "box":
+                fig = px.box(
+                    df,
+                    x=x_axis,
+                    y=y_axis,
+                    color=color_by,
+                    facet_row=facet_row,
+                    facet_col=facet_col,
+                    title=f"Distribution of {y_axis}"
+                )
+            elif plot_type == "histogram":
+                fig = px.histogram(
+                    df,
+                    x=x_axis,
+                    color=color_by,
+                    facet_row=facet_row,
+                    facet_col=facet_col,
+                    title=f"Distribution of {x_axis}"
+                )
+            else:
+                # Fallback to scatter
+                if x_axis and y_axis:
+                    fig = px.scatter(df, x=x_axis, y=y_axis, color=color_by,
+                                   title=f"{plot_type.title()} Plot")
+                else:
+                    fig = go.Figure()
+                    fig.add_annotation(text="Cannot create plot with current parameters",
+                                     xref="paper", yref="paper", x=0.5, y=0.5, showarrow=False)
+            
+            # Display plot
+            st.plotly_chart(fig, use_container_width=True, key=f"ai_plot_{recommendation.plot_type}")
+            
+            # Show plot info
+            with st.expander("ℹ️ Plot Details"):
+                st.markdown(f"**Plot Type**: {recommendation.plot_type.title()}")
+                st.markdown(f"**Reasoning**: {recommendation.reasoning}")
+                st.markdown(f"**Confidence**: {recommendation.confidence:.0%}")
+                if recommendation.x_axis:
+                    st.markdown(f"**X-Axis**: {recommendation.x_axis}")
+                if recommendation.y_axis:
+                    st.markdown(f"**Y-Axis**: {recommendation.y_axis}")
+                if recommendation.color_by:
+                    st.markdown(f"**Color By**: {recommendation.color_by}")
+                
+        except Exception as e:
+            st.error(f"Error creating plot: {e}")
+            print(f"[ERROR] Plot creation failed: {e}")
+    
+    def render_manual_plot_selector(self):
+        """Render manual plot library selector in Tab 2"""
+        # Placeholder for Sprint 2
+        # Will show plot library with manual selection
+        st.info("📚 Manual plot selection from library - Coming in Sprint 2")
+        
+        # For now, show quick plot buttons
+        if st.session_state.current_analysis:
+            suggestions = st.session_state.current_analysis.get('data_classification', {}).get('visualization_suggestions', [])
+            if suggestions:
+                st.markdown("**Available Plot Types:**")
+                cols = st.columns(3)
+                for i, suggestion in enumerate(suggestions[:6]):
+                    with cols[i % 3]:
+                        if st.button(suggestion['plot_type'].title(), key=f"manual_{i}", use_container_width=True):
+                            from datetime import datetime
+                            from core.event_bus import event_bus, EventType
+                            event_bus.publish_sync(
+                                EventType.VISUALIZATION_REQUESTED,
+                                {
+                                    'plot_type': suggestion['plot_type'],
+                                    'data': st.session_state.current_data,
+                                    'user_request': f"Create a {suggestion['plot_type']} plot",
+                                    'timestamp': datetime.now().isoformat()
+                                },
+                                'manual_selector'
+                            )
+                            st.rerun()
+    
+    def render_data_preview_area(self):
+        """Render data preview with dynamic filters"""
+        st.markdown("### 📊 Data Preview")
+        
+        if st.session_state.current_data is None:
+            st.info("👆 Upload a data file to see preview")
+            return
+        
+        # Show filtered data info
+        df = st.session_state.current_data
+        st.caption(f"**Shape**: {df.shape[0]} rows × {df.shape[1]} columns")
+        
+        # Data preview with filters (Sprint 1.3)
+        self.render_data_filter()
+        
+        # Download button
+        st.download_button(
+            label="📥 Download CSV",
+            data=df.to_csv(index=False),
+            file_name="filtered_data.csv",
+            mime="text/csv",
+            use_container_width=True
+        )
+    
+    def render_data_filter(self):
+        """Render dynamic data filter"""
+        if st.session_state.current_data is not None:
+            from utils.dataframe_filter import filter_dataframe
+            
+            df = st.session_state.current_data
+            
+            # Apply filters
+            filtered_df = filter_dataframe(df, key_suffix="_main")
+            
+            # Show filtered dataframe
+            st.dataframe(filtered_df, use_container_width=True, height=350)
+            
+            # Show filter update button if data was filtered
+            if hasattr(st.session_state, 'data_was_filtered') and st.session_state.data_was_filtered:
+                st.info("💡 Data has been filtered. Update AI recommendation in the plot tab.")
     
     def render_data_info_area(self):
-        """Render data information and controls area"""
-        st.markdown("### 📊 Data Information")
-        
-        # Use debug panel for data preview
-        self.debug_panel.render_data_preview()
+        """Render data information and controls area (DEPRECATED - moved to data_preview)"""
+        # This method is deprecated in Sprint 1
+        # Data preview now in render_data_preview_area()
+        pass
     
     def render_analysis_results(self):
         """Render analysis results"""

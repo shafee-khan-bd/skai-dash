@@ -85,7 +85,6 @@ class EventBus:
     
     def publish_sync(self, event_type: EventType, data: Dict[str, Any], source: str = "unknown"):
         """Publish an event synchronously (immediate processing)"""
-        print(f"🔍 [DEBUG] EventBus.publish_sync called: {event_type.value} from {source}")
         event = Event(event_type, data, source)
         
         # Add to history
@@ -94,10 +93,8 @@ class EventBus:
             if len(self.event_history) > self.max_history:
                 self.event_history.pop(0)
         
-        print(f"🔍 [DEBUG] Processing event immediately")
         # Process immediately
         self._process_event(event)
-        print(f"🔍 [DEBUG] Event processed")
     
     def _process_events(self):
         """Process events from the queue"""
@@ -113,22 +110,18 @@ class EventBus:
     
     def _process_event(self, event: Event):
         """Process a single event"""
-        print(f"🔍 [DEBUG] Processing event: {event.event_type.value}")
         callbacks = []
         with self._lock:
             if event.event_type in self.subscribers:
                 callbacks = self.subscribers[event.event_type].copy()
         
-        print(f"🔍 [DEBUG] Found {len(callbacks)} callbacks for {event.event_type.value}")
         
         # Execute callbacks
         for i, callback in enumerate(callbacks):
             try:
-                print(f"🔍 [DEBUG] Executing callback {i+1}/{len(callbacks)}")
                 callback(event)
-                print(f"✅ [DEBUG] Callback {i+1} executed successfully")
             except Exception as e:
-                print(f"❌ [ERROR] Error in event callback {i+1}: {e}")
+                print(f"[ERROR] [ERROR] Error in event callback {i+1}: {e}")
                 import traceback
                 traceback.print_exc()
     

@@ -35,25 +35,18 @@ class VisualizationController:
     
     def handle_visualization_request(self, event: Event):
         """Handle visualization request from chatbot"""
-        print(f"🔍 [DEBUG] VisualizationController.handle_visualization_request called")
-        print(f"🔍 [DEBUG] Event data: {event.data}")
         
         try:
             plot_type = event.data.get('plot_type')
             data = event.data.get('data')
             
-            print(f"🔍 [DEBUG] Plot type: {plot_type}")
-            print(f"🔍 [DEBUG] Data type: {type(data)}")
-            print(f"🔍 [DEBUG] Data shape: {data.shape if hasattr(data, 'shape') else 'No shape'}")
             
             if data is not None and plot_type:
-                print(f"🔍 [DEBUG] Creating visualization with plot_type={plot_type}")
                 result = self.create_visualization(data, plot_type)
-                print(f"🔍 [DEBUG] Visualization creation result: {result is not None}")
             else:
-                print(f"🔍 [DEBUG] Missing data or plot_type - data: {data is not None}, plot_type: {plot_type}")
+                print("[WARNING] Missing data or plot_type in visualization request")
         except Exception as e:
-            print(f"❌ [ERROR] Error handling visualization request: {e}")
+            print(f"[ERROR] [ERROR] Error handling visualization request: {e}")
             import traceback
             traceback.print_exc()
     
@@ -70,26 +63,23 @@ class VisualizationController:
     
     def handle_data_uploaded(self, event: Event):
         """Handle data upload event"""
-        print(f"🔍 [DEBUG] VisualizationController.handle_data_uploaded called")
         try:
             data = event.data.get('data')
             filename = event.data.get('filename')
             
-            print(f"🔍 [DEBUG] Storing data in session state")
             # Store current data
             st.session_state.current_data = data
             st.session_state.current_filename = filename
             
             # Only clear visualizations if this is a new file
             if filename != self.last_filename:
-                print(f"🔍 [DEBUG] New file detected: {filename} (was: {self.last_filename})")
                 self.clear_visualizations()
                 self.last_filename = filename
             else:
-                print(f"🔍 [DEBUG] Same file, keeping existing visualizations")
+                pass  # Same file, keep visualizations
             
         except Exception as e:
-            print(f"❌ [ERROR] Error handling data upload: {e}")
+            print(f"[ERROR] [ERROR] Error handling data upload: {e}")
             import traceback
             traceback.print_exc()
     
@@ -107,13 +97,9 @@ class VisualizationController:
     
     def create_visualization(self, data: pd.DataFrame, plot_type: str, **kwargs):
         """Create a visualization"""
-        print(f"🔍 [DEBUG] create_visualization called with plot_type={plot_type}")
-        print(f"🔍 [DEBUG] Data columns: {list(data.columns) if hasattr(data, 'columns') else 'No columns'}")
-        print(f"🔍 [DEBUG] Data dtypes: {data.dtypes.to_dict() if hasattr(data, 'dtypes') else 'No dtypes'}")
         
         try:
             # Generate plot based on type
-            print(f"🔍 [DEBUG] Creating {plot_type} plot...")
             if plot_type == 'line':
                 fig = self._create_line_plot(data, **kwargs)
             elif plot_type == 'scatter':
@@ -125,10 +111,8 @@ class VisualizationController:
             elif plot_type == 'box':
                 fig = self._create_box_plot(data, **kwargs)
             else:
-                print(f"🔍 [DEBUG] Using default plot for unknown type: {plot_type}")
                 fig = self._create_default_plot(data, plot_type, **kwargs)
             
-            print(f"🔍 [DEBUG] Figure created: {fig is not None}")
             
             # Store visualization
             visualization = {
@@ -145,9 +129,6 @@ class VisualizationController:
             # Store in session state so it persists across reruns
             st.session_state.current_visualization = visualization
             
-            print(f"🔍 [DEBUG] Visualization stored successfully")
-            print(f"🔍 [DEBUG] Current visualization: {self.current_visualization is not None}")
-            print(f"🔍 [DEBUG] Session state visualization: {hasattr(st.session_state, 'current_visualization')}")
             
             # Publish visualization created event
             event_bus.publish_sync(
@@ -160,11 +141,11 @@ class VisualizationController:
                 'visualization_controller'
             )
             
-            print(f"✅ [SUCCESS] Visualization created successfully")
+            print(f"[OK] [SUCCESS] Visualization created successfully")
             return visualization
             
         except Exception as e:
-            print(f"❌ [ERROR] Error creating visualization: {e}")
+            print(f"[ERROR] [ERROR] Error creating visualization: {e}")
             import traceback
             traceback.print_exc()
             return None
@@ -294,7 +275,6 @@ class VisualizationController:
     
     def clear_visualizations(self):
         """Clear current visualizations"""
-        print(f"🔍 [DEBUG] Clearing visualizations")
         self.current_visualization = None
         if hasattr(st.session_state, 'current_visualization'):
             st.session_state.current_visualization = None
@@ -305,22 +285,18 @@ class VisualizationController:
     
     def render_visualization(self):
         """Render the current visualization"""
-        print(f"🔍 [DEBUG] render_visualization called")
-        print(f"🔍 [DEBUG] Instance visualization exists: {self.current_visualization is not None}")
-        print(f"🔍 [DEBUG] Session visualization exists: {hasattr(st.session_state, 'current_visualization') and st.session_state.current_visualization is not None}")
         
         # Check both instance and session state
         visualization = self.current_visualization or getattr(st.session_state, 'current_visualization', None)
         
         if visualization:
-            print(f"🔍 [DEBUG] Rendering visualization of type: {visualization['type']}")
             fig = visualization['figure']
             
             try:
                 st.plotly_chart(fig, use_container_width=True)
-                print(f"✅ [SUCCESS] Plotly chart rendered successfully")
+                print(f"[OK] [SUCCESS] Plotly chart rendered successfully")
             except Exception as e:
-                print(f"❌ [ERROR] Failed to render plotly chart: {e}")
+                print(f"[ERROR] [ERROR] Failed to render plotly chart: {e}")
                 st.error(f"Failed to render visualization: {e}")
                 import traceback
                 traceback.print_exc()
@@ -331,7 +307,6 @@ class VisualizationController:
                 st.write(f"**Data Shape:** {visualization['data_shape']}")
                 st.write(f"**Created:** {visualization['created_at']}")
         else:
-            print(f"🔍 [DEBUG] No visualization to render")
             st.info("No visualization available. Upload data and request a visualization.")
     
     def render_dashboard(self):

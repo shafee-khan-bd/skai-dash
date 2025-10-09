@@ -39,27 +39,19 @@ class DynamicVisualizationController:
     
     def handle_visualization_request(self, event: Event):
         """Handle visualization request from chatbot"""
-        print(f"🔍 [DEBUG] DynamicVisualizationController.handle_visualization_request called")
-        print(f"🔍 [DEBUG] Event data: {event.data}")
         
         try:
             plot_type = event.data.get('plot_type')
             data = event.data.get('data')
             user_request = event.data.get('user_request', f"Create a {plot_type} plot")
             
-            print(f"🔍 [DEBUG] Plot type: {plot_type}")
-            print(f"🔍 [DEBUG] User request: {user_request}")
-            print(f"🔍 [DEBUG] Data type: {type(data)}")
-            print(f"🔍 [DEBUG] Data shape: {data.shape if hasattr(data, 'shape') else 'No shape'}")
             
             if data is not None and plot_type:
-                print(f"🔍 [DEBUG] Creating dynamic visualization with widgets")
                 result = self.create_dynamic_visualization(data, plot_type, user_request)
-                print(f"🔍 [DEBUG] Dynamic visualization creation result: {result is not None}")
             else:
-                print(f"🔍 [DEBUG] Missing data or plot_type - data: {data is not None}, plot_type: {plot_type}")
+                print("[WARNING] Missing data or plot_type in visualization request")
         except Exception as e:
-            print(f"❌ [ERROR] Error handling visualization request: {e}")
+            print(f"[ERROR] [ERROR] Error handling visualization request: {e}")
             import traceback
             traceback.print_exc()
     
@@ -76,26 +68,23 @@ class DynamicVisualizationController:
     
     def handle_data_uploaded(self, event: Event):
         """Handle data upload event"""
-        print(f"🔍 [DEBUG] DynamicVisualizationController.handle_data_uploaded called")
         try:
             data = event.data.get('data')
             filename = event.data.get('filename')
             
-            print(f"🔍 [DEBUG] Storing data in session state")
             # Store current data
             st.session_state.current_data = data
             st.session_state.current_filename = filename
             
             # Only clear visualizations if this is a new file
             if filename != self.last_filename:
-                print(f"🔍 [DEBUG] New file detected: {filename} (was: {self.last_filename})")
                 self.clear_visualizations()
                 self.last_filename = filename
             else:
-                print(f"🔍 [DEBUG] Same file, keeping existing visualizations")
+                pass  # Same file, keep visualizations
             
         except Exception as e:
-            print(f"❌ [ERROR] Error handling data upload: {e}")
+            print(f"[ERROR] [ERROR] Error handling data upload: {e}")
             import traceback
             traceback.print_exc()
     
@@ -113,9 +102,6 @@ class DynamicVisualizationController:
     
     def create_dynamic_visualization(self, data: pd.DataFrame, plot_type: str, user_request: str = None, **kwargs):
         """Create a visualization with dynamic widgets"""
-        print(f"🔍 [DEBUG] create_dynamic_visualization called with plot_type={plot_type}")
-        print(f"🔍 [DEBUG] User request: {user_request}")
-        print(f"🔍 [DEBUG] Data columns: {list(data.columns) if hasattr(data, 'columns') else 'No columns'}")
         
         try:
             # Generate widget suggestions based on user request
@@ -124,7 +110,6 @@ class DynamicVisualizationController:
                 user_request, plot_type, data
             )
             
-            print(f"🔍 [DEBUG] Generated {len(widget_suggestions)} widget suggestions")
             
             # Store widget suggestions for rendering
             self.current_widgets = widget_suggestions
@@ -132,7 +117,6 @@ class DynamicVisualizationController:
             # Create initial plot
             fig = self._create_plot_with_widgets(data, plot_type, widget_suggestions, **kwargs)
             
-            print(f"🔍 [DEBUG] Figure created: {fig is not None}")
             
             # Store visualization
             visualization = {
@@ -157,11 +141,7 @@ class DynamicVisualizationController:
                 widget_key = f"widget_{widget.plot_option}"
                 if not hasattr(st.session_state, widget_key):
                     setattr(st.session_state, widget_key, widget.default_value)
-                print(f"🔍 [DEBUG] Initialized widget {widget_key} = {getattr(st.session_state, widget_key)}")
             
-            print(f"🔍 [DEBUG] Dynamic visualization stored successfully")
-            print(f"🔍 [DEBUG] Current visualization: {self.current_visualization is not None}")
-            print(f"🔍 [DEBUG] Session state visualization: {hasattr(st.session_state, 'current_visualization')}")
             
             # Publish visualization created event
             event_bus.publish_sync(
@@ -175,11 +155,11 @@ class DynamicVisualizationController:
                 'dynamic_visualization_controller'
             )
             
-            print(f"✅ [SUCCESS] Dynamic visualization created successfully")
+            print(f"[OK] [SUCCESS] Dynamic visualization created successfully")
             return visualization
             
         except Exception as e:
-            print(f"❌ [ERROR] Error creating dynamic visualization: {e}")
+            print(f"[ERROR] [ERROR] Error creating dynamic visualization: {e}")
             import traceback
             traceback.print_exc()
             return None
@@ -197,7 +177,6 @@ class DynamicVisualizationController:
                 if value:  # Only add non-empty values
                     plot_options[widget.plot_option] = value
         
-        print(f"🔍 [DEBUG] Plot options from widgets: {plot_options}")
         
         # Create plot based on type
         if plot_type == 'line':
@@ -401,7 +380,7 @@ class DynamicVisualizationController:
             return fig
             
         except Exception as e:
-            print(f"❌ [ERROR] Error creating {plot_type} plot: {e}")
+            print(f"[ERROR] [ERROR] Error creating {plot_type} plot: {e}")
             # Return empty figure with error message
             fig = go.Figure()
             fig.add_annotation(text=f"Error creating plot. Please select appropriate columns using the controls.",
@@ -410,19 +389,14 @@ class DynamicVisualizationController:
     
     def render_visualization_with_widgets(self):
         """Render the current visualization with dynamic widgets"""
-        print(f"🔍 [DEBUG] render_visualization_with_widgets called")
         
         # Check both instance and session state
         visualization = self.current_visualization or getattr(st.session_state, 'current_visualization', None)
         widgets = self.current_widgets or getattr(st.session_state, 'current_widgets', [])
         
-        print(f"🔍 [DEBUG] Visualization exists: {visualization is not None}")
-        print(f"🔍 [DEBUG] Widgets count: {len(widgets)}")
-        print(f"🔍 [DEBUG] Widget details: {[f'{w.plot_option}: {w.label}' for w in widgets] if widgets else 'No widgets'}")
         
         if visualization:
             if widgets:
-                print(f"🔍 [DEBUG] Rendering visualization with {len(widgets)} widgets")
                 
                 # Render widgets in the main area (not sidebar to avoid conflicts)
                 st.markdown("### 🎛️ Plot Controls")
@@ -452,7 +426,6 @@ class DynamicVisualizationController:
                 # Render the plot (will update based on widget values)
                 self._render_updated_plot(visualization)
             else:
-                print(f"🔍 [DEBUG] Rendering visualization without widgets")
                 # Render basic visualization
                 fig = visualization['figure']
                 st.plotly_chart(fig, use_container_width=True)
@@ -463,7 +436,6 @@ class DynamicVisualizationController:
                     st.write(f"**Data Shape:** {visualization['data_shape']}")
                     st.write(f"**Created:** {visualization['created_at']}")
         else:
-            print(f"🔍 [DEBUG] No visualization to render")
             st.info("No visualization available. Upload data and request a visualization.")
     
     def _render_single_widget(self, widget: WidgetSuggestion):
@@ -521,12 +493,11 @@ class DynamicVisualizationController:
             # Check if value changed and update plot
             if new_value != getattr(st.session_state, widget_key, None):
                 setattr(st.session_state, widget_key, new_value)
-                print(f"🔍 [DEBUG] Widget {widget.plot_option} changed to: {new_value}")
                 # Trigger plot update
                 self._update_plot_from_widgets()
                 
         except Exception as e:
-            print(f"❌ [ERROR] Error rendering widget {widget.plot_option}: {e}")
+            print(f"[ERROR] [ERROR] Error rendering widget {widget.plot_option}: {e}")
     
     def _get_widget_category(self, plot_option: str) -> str:
         """Get widget category from plot option"""
@@ -558,14 +529,13 @@ class DynamicVisualizationController:
                     if value:  # Only add non-empty values
                         plot_options[widget.plot_option] = value
             
-            print(f"🔍 [DEBUG] Recreating plot with options: {plot_options}")
             
             # Create updated plot
             fig = self._create_plot_with_widgets(data, plot_type, widgets, **plot_options)
             
             # Render the plot
             st.plotly_chart(fig, use_container_width=True)
-            print(f"✅ [SUCCESS] Updated plot rendered successfully")
+            print(f"[OK] [SUCCESS] Updated plot rendered successfully")
             
             # Show visualization info
             with st.expander("📊 Visualization Details"):
@@ -583,7 +553,7 @@ class DynamicVisualizationController:
                             st.write(f"- {widget.label}: {value}")
             
         except Exception as e:
-            print(f"❌ [ERROR] Error rendering updated plot: {e}")
+            print(f"[ERROR] [ERROR] Error rendering updated plot: {e}")
             st.error(f"Error updating plot: {e}")
     
     def _update_plot_from_widgets(self):
@@ -601,7 +571,6 @@ class DynamicVisualizationController:
     
     def clear_visualizations(self):
         """Clear current visualizations"""
-        print(f"🔍 [DEBUG] Clearing dynamic visualizations")
         self.current_visualization = None
         self.current_widgets = []
         if hasattr(st.session_state, 'current_visualization'):

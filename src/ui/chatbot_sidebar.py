@@ -40,9 +40,61 @@ class ChatbotSidebar:
         with st.sidebar:
             self.render_header()
             self.render_file_upload()
+            self.render_ai_insights_toggle()
             self.render_chat_interface()
             self.render_quick_actions()
             self.render_visualization_suggestions()
+    
+    def render_ai_insights_toggle(self):
+        """Render AI insights toggle (opt-in feature)"""
+        with st.expander("🧠 AI Deep Insights (Optional)", expanded=False):
+            st.caption("Enable for advanced AI-powered data analysis (uses more AI resources)")
+            
+            enable_insights = st.checkbox(
+                "Enable AI Insights",
+                value=False,
+                key="enable_ai_insights",
+                help="When enabled, AI will provide detailed statistical analysis and recommendations"
+            )
+            
+            if enable_insights and st.session_state.current_data is not None:
+                with st.spinner("🔍 AI is analyzing your data deeply..."):
+                    insights = self._get_deep_ai_insights()
+                    if insights:
+                        st.markdown("**AI Insights:**")
+                        st.markdown(insights)
+                    else:
+                        st.info("No additional insights available")
+    
+    def _get_deep_ai_insights(self):
+        """Get deep AI insights (heavy AI usage ~500-1000 tokens)"""
+        if not self.data_analyzer or not self.data_analyzer.ai_client:
+            return "AI client not available for deep insights"
+        
+        try:
+            df = st.session_state.current_data
+            
+            # Create comprehensive data summary
+            summary = f"""Dataset Analysis:
+- Shape: {df.shape[0]} rows x {df.shape[1]} columns
+- Columns: {', '.join(df.columns.tolist())}
+- Numeric columns: {', '.join(df.select_dtypes(include=['number']).columns.tolist())}
+- Categorical columns: {', '.join(df.select_dtypes(include=['object', 'category']).columns.tolist())}
+- Missing values: {df.isnull().sum().sum()}
+- Memory usage: {df.memory_usage(deep=True).sum() / 1024 / 1024:.2f} MB
+
+Provide deep insights including:
+1. Statistical anomalies or patterns
+2. Correlation insights
+3. Data quality observations
+4. Recommended next analysis steps
+Keep response under 300 words."""
+            
+            insights = self.data_analyzer.ai_client.analyze_data(summary)
+            return insights
+            
+        except Exception as e:
+            return f"Error getting AI insights: {e}"
     
     def render_header(self):
         """Render chatbot header"""
@@ -74,7 +126,6 @@ class ChatbotSidebar:
         try:
             # Check if this is the same file as before
             if uploaded_file.name == st.session_state.last_uploaded_filename:
-                print(f"🔍 [DEBUG] Same file uploaded again, skipping processing")
                 return
             
             # Determine file type and read data
@@ -87,9 +138,6 @@ class ChatbotSidebar:
                 return
             
             # Publish data uploaded event
-            print(f"🔍 [DEBUG] Publishing DATA_UPLOADED event")
-            print(f"🔍 [DEBUG] Data shape: {df.shape}")
-            print(f"🔍 [DEBUG] Data columns: {list(df.columns)}")
             
             event_bus.publish_sync(
                 EventType.DATA_UPLOADED,
@@ -105,7 +153,6 @@ class ChatbotSidebar:
             # Track the uploaded filename
             st.session_state.last_uploaded_filename = uploaded_file.name
             
-            print(f"🔍 [DEBUG] DATA_UPLOADED event published successfully")
             
             # Analyze the data
             with st.spinner("🔍 Analyzing your data..."):
@@ -564,13 +611,8 @@ class ChatbotSidebar:
     
     def create_visualization(self, plot_type: str, user_request: str = None):
         """Create visualization based on plot type"""
-        print(f"🔍 [DEBUG] ChatbotSidebar.create_visualization called with plot_type={plot_type}")
-        print(f"🔍 [DEBUG] User request: {user_request}")
-        print(f"🔍 [DEBUG] Has current_data: {hasattr(st.session_state, 'current_data')}")
-        print(f"🔍 [DEBUG] Current data is not None: {getattr(st.session_state, 'current_data', None) is not None}")
         
         if hasattr(st.session_state, 'current_data') and st.session_state.current_data is not None:
-            print(f"🔍 [DEBUG] Publishing visualization request event")
             # Publish visualization request event
             event_bus.publish_sync(
                 EventType.VISUALIZATION_REQUESTED,
@@ -583,7 +625,6 @@ class ChatbotSidebar:
                 'chatbot_sidebar'
             )
             
-            print(f"🔍 [DEBUG] Event published successfully")
             
             # Add message to chat
             request_text = f" with custom controls" if user_request and any(word in user_request.lower() for word in ["dropdown", "widget", "control", "axis", "color"]) else ""
@@ -593,10 +634,8 @@ class ChatbotSidebar:
                 f"📊 The visualization will appear in the main dashboard area with interactive controls."
             )
             
-            print(f"🔍 [DEBUG] Triggering rerun")
             st.rerun()
         else:
-            print(f"🔍 [DEBUG] No data available for visualization")
             self.add_chat_message(
                 "assistant",
                 "❌ No data available. Please upload data first."

@@ -108,20 +108,15 @@ class AdaptiveWidgetAgent:
                                   current_plot_options: Dict[str, Any] = None) -> List[WidgetSuggestion]:
         """Generate widget suggestions based on user request"""
         
-        print(f"🔍 [DEBUG] AdaptiveWidgetAgent.generate_widget_suggestions called")
-        print(f"🔍 [DEBUG] User request: {user_request}")
-        print(f"🔍 [DEBUG] Plot type: {plot_type}")
-        print(f"🔍 [DEBUG] Data shape: {data.shape}")
         
         # Get plot information
         plot_info = self.plot_manager.get_plot_info(plot_type)
         if not plot_info:
-            print(f"❌ [ERROR] Plot type {plot_type} not found in library")
+            print(f"[ERROR] [ERROR] Plot type {plot_type} not found in library")
             return []
         
         # Analyze user request for specific widget needs
         requested_widgets = self._analyze_user_request(user_request)
-        print(f"🔍 [DEBUG] Requested widgets: {requested_widgets}")
         
         # Generate base widgets for this plot type
         base_widgets = self._generate_base_widgets(plot_type, data, plot_info)
@@ -133,7 +128,6 @@ class AdaptiveWidgetAgent:
         all_widgets = base_widgets + custom_widgets
         prioritized_widgets = self._prioritize_widgets(all_widgets, requested_widgets)
         
-        print(f"🔍 [DEBUG] Generated {len(prioritized_widgets)} widget suggestions")
         return prioritized_widgets
     
     def _analyze_user_request(self, user_request: str) -> List[str]:
@@ -252,7 +246,7 @@ class AdaptiveWidgetAgent:
             return suggestions
             
         except Exception as e:
-            print(f"❌ [ERROR] AI widget generation failed: {e}")
+            print(f"[ERROR] [ERROR] AI widget generation failed: {e}")
             return []
     
     def _prepare_ai_context(self, user_request: str, plot_type: str, data: pd.DataFrame, plot_info: Dict[str, Any]) -> str:
@@ -292,7 +286,7 @@ class AdaptiveWidgetAgent:
             return suggestions
             
         except Exception as e:
-            print(f"❌ [ERROR] Failed to parse AI suggestions: {e}")
+            print(f"[ERROR] [ERROR] Failed to parse AI suggestions: {e}")
             return []
     
     def _get_widget_options(self, suggestion: Dict[str, Any], data: pd.DataFrame) -> List[Any]:

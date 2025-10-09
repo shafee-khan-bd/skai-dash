@@ -170,12 +170,15 @@ python test_connection.py
 
 ## 📊 Features
 
-### Core Capabilities
-- **AI-Powered Data Analysis**: Intelligent insights from your datasets
-- **Interactive Visualizations**: Dynamic Plotly charts with real-time filtering
-- **Adaptive Widgets**: AI-generated controls based on your data
-- **Natural Language Interface**: Chat with your data using the sidebar chatbot
-- **Dynamic Code Generation**: Automatically creates Streamlit dashboards
+### Core Capabilities (v2.0 - Streamlined Edition)
+- **AI Plot Recommendations**: Smart plot suggestions with pre-filled parameters (~100 tokens)
+- **Dynamic Data Filtering**: Interactive filters with auto-type detection
+- **Dual Selection Modes**: AI-recommended or manual plot library selection
+- **Complete Plot Controls**: X-axis, Y-axis, Color, Size, Faceting - all controllable
+- **Filter-Aware AI**: Updates recommendations when data is filtered
+- **Opt-In Deep Insights**: Advanced AI analysis only when requested (default: OFF)
+- **Natural Language Chat**: Ask questions and get guidance from AI assistant
+- **Production Ready**: No debug messages, clean and professional UI
 
 ### Data Support
 - **File Formats**: CSV, Excel (XLSX, XLS)
@@ -189,25 +192,49 @@ python test_connection.py
 
 ## 🎯 Usage Guide
 
-### 1. Upload Data
-- Use the chatbot sidebar to upload CSV or Excel files
-- The system automatically analyzes your data structure
-- Get instant insights about your dataset
+### Quick Start Workflow
 
-### 2. Request Visualizations
-- Ask the chatbot: "Create a scatter plot" or "Show me box plots"
-- The AI suggests appropriate visualizations based on your data
-- Click on suggested visualization types for instant creation
+#### 1. Upload Data
+- Click "📁 Upload Data" in sidebar
+- Select CSV or Excel file
+- AI automatically analyzes structure (2-3 seconds)
 
-### 3. Customize Controls
-- Request specific widgets: "Add dropdowns for x and y axis"
-- The adaptive widget system generates appropriate controls
-- Real-time filtering and data manipulation
+#### 2. View AI Recommendations
+- **Tab 1 (🤖 AI Recommended)** opens automatically
+- See top 3 plot suggestions with confidence scores
+- Select preferred plot type via radio buttons
+- Plot displays instantly with AI-selected parameters
 
-### 4. Generate Dashboards
-- Ask for complete dashboards: "Create a dashboard for this data"
-- The system generates full Streamlit code
-- Export and customize the generated code
+#### 3. Customize Plot
+**Sidebar Controls** (automatically appear):
+- **X-Axis**: Choose any column
+- **Y-Axis**: Choose numeric columns
+- **Color By**: Add categorical/numeric coloring
+- **Size By**: Add sizing for scatter plots
+- **Advanced**: Faceting for subplots
+
+**Plot updates in real-time** as you change controls!
+
+#### 4. Filter Data (Optional)
+**Right Column**:
+- Check "🔍 Add filters"
+- Select columns to filter
+- Use interactive sliders, dropdowns, text search
+- Data table updates automatically
+- Click "🔄 Update AI Recommendation" to re-analyze
+
+#### 5. Manual Selection (Optional)
+- Switch to **Tab 2 (📚 Plot Library)**
+- Choose plot type manually
+- Configure all parameters yourself
+- Full control over visualization
+
+#### 6. Deep Analysis (Optional)
+**Sidebar → 🧠 AI Deep Insights**:
+- Expand and enable checkbox
+- AI provides comprehensive analysis (~500-1000 tokens)
+- Statistical patterns, correlations, recommendations
+- Default: OFF to save AI resources
 
 ## 🔧 Configuration
 

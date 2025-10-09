@@ -1,4 +1,5 @@
 # SKAI-DASH Quick Start Guide
+## Version 2.0 - Streamlined Edition
 
 ## 🚀 Launch the Application
 
@@ -7,13 +8,70 @@
 python launch.py
 ```
 
-**Note**: The launcher automatically frees up port 8501 before starting, so you don't need to manually stop old processes!
+**Auto-Features**: 
+- Frees up port 8501 automatically
+- Sets up virtual environment
+- Installs dependencies
+- Tests AI connection
 
 ### Option 2: Windows Batch File
 ```bash
 launch_skai_dash.bat
 ```
 Or just double-click `launch_skai_dash.bat` in File Explorer.
+
+---
+
+## 📖 **New User Workflow** (v2.0)
+
+### Step 1: Upload Your Data
+1. Look at **sidebar** → "📁 Upload Data"
+2. Choose CSV or Excel file
+3. Wait 2-3 seconds for AI analysis
+
+### Step 2: View AI Recommendations  
+1. **Left column** shows two tabs
+2. **Tab 1 (🤖 AI Recommended)** is active
+3. See **top 3 plot suggestions**:
+   ```
+   ○ Scatter - Shows relationship... (90%)
+   ○ Line - Shows trend... (75%)
+   ○ Box - Shows distribution... (70%)
+   ```
+4. **Select one** → Plot displays instantly!
+
+### Step 3: Customize (Optional)
+**Sidebar controls appear automatically**:
+- X-Axis: [Dropdown with AI default]
+- Y-Axis: [Dropdown with AI default]
+- Color By: [Dropdown] or None
+- Size By: [Dropdown] or None
+- Advanced Options: Faceting
+
+**Change any control** → Plot updates immediately!
+
+### Step 4: Filter Data (Optional)
+**Right column** shows your data:
+1. Check "🔍 Add filters"
+2. Select columns to filter
+3. Use sliders, search boxes, dropdowns
+4. Data table updates in real-time
+5. Click "🔄 Update AI Recommendation" button
+
+### Step 5: Manual Mode (Optional)
+- Switch to **Tab 2 (📚 Plot Library)**
+- Choose plot type manually
+- Configure everything yourself
+- No AI assistance
+
+### Step 6: Deep Insights (Optional)
+**Want more analysis?**
+1. Sidebar → "🧠 AI Deep Insights"
+2. Expand and check "Enable"
+3. Get detailed AI analysis
+4. Statistical patterns, correlations, recommendations
+
+**Default**: OFF to save AI resources
 
 ## 🛑 Stop Running Application
 
