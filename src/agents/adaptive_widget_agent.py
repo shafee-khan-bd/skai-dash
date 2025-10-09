@@ -112,7 +112,7 @@ class AdaptiveWidgetAgent:
         # Get plot information
         plot_info = self.plot_manager.get_plot_info(plot_type)
         if not plot_info:
-            print(f"[ERROR] [ERROR] Plot type {plot_type} not found in library")
+            print(f"[ERROR] Plot type {plot_type} not found in library")
             return []
         
         # Analyze user request for specific widget needs
@@ -246,7 +246,7 @@ class AdaptiveWidgetAgent:
             return suggestions
             
         except Exception as e:
-            print(f"[ERROR] [ERROR] AI widget generation failed: {e}")
+            print(f"[ERROR] AI widget generation failed: {e}")
             return []
     
     def _prepare_ai_context(self, user_request: str, plot_type: str, data: pd.DataFrame, plot_info: Dict[str, Any]) -> str:
@@ -286,7 +286,7 @@ class AdaptiveWidgetAgent:
             return suggestions
             
         except Exception as e:
-            print(f"[ERROR] [ERROR] Failed to parse AI suggestions: {e}")
+            print(f"[ERROR] Failed to parse AI suggestions: {e}")
             return []
     
     def _get_widget_options(self, suggestion: Dict[str, Any], data: pd.DataFrame) -> List[Any]:

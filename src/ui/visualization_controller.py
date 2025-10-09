@@ -46,7 +46,7 @@ class VisualizationController:
             else:
                 print("[WARNING] Missing data or plot_type in visualization request")
         except Exception as e:
-            print(f"[ERROR] [ERROR] Error handling visualization request: {e}")
+            print(f"[ERROR] Error handling visualization request: {e}")
             import traceback
             traceback.print_exc()
     
@@ -79,7 +79,7 @@ class VisualizationController:
                 pass  # Same file, keep visualizations
             
         except Exception as e:
-            print(f"[ERROR] [ERROR] Error handling data upload: {e}")
+            print(f"[ERROR] Error handling data upload: {e}")
             import traceback
             traceback.print_exc()
     
@@ -141,11 +141,11 @@ class VisualizationController:
                 'visualization_controller'
             )
             
-            print(f"[OK] [SUCCESS] Visualization created successfully")
+            print(f"[SUCCESS] Visualization created successfully")
             return visualization
             
         except Exception as e:
-            print(f"[ERROR] [ERROR] Error creating visualization: {e}")
+            print(f"[ERROR] Error creating visualization: {e}")
             import traceback
             traceback.print_exc()
             return None
@@ -261,9 +261,107 @@ class VisualizationController:
         return fig
     
     def _create_default_plot(self, data: pd.DataFrame, plot_type: str, **kwargs):
-        """Create a default plot"""
-        fig = px.scatter(data, title=f"{plot_type.title()} Plot")
-        return fig
+        """Create a default plot with intelligent column selection"""
+        import numpy as np
+        
+        # Get numeric and categorical columns
+        numeric_cols = data.select_dtypes(include=[np.number]).columns.tolist()
+        categorical_cols = data.select_dtypes(include=['object', 'category']).columns.tolist()
+        
+        # Select appropriate columns based on plot type
+        x_col = None
+        y_col = None
+        color_col = None
+        
+        if len(numeric_cols) >= 2:
+            x_col = numeric_cols[0]
+            y_col = numeric_cols[1]
+            if len(categorical_cols) > 0:
+                color_col = categorical_cols[0]
+        elif len(numeric_cols) == 1:
+            x_col = data.index.name if data.index.name else "Index"
+            y_col = numeric_cols[0]
+            if len(categorical_cols) > 0:
+                color_col = categorical_cols[0]
+        else:
+            if len(categorical_cols) > 0:
+                x_col = categorical_cols[0]
+                y_col = "count"
+        
+        # Create plot based on type
+        try:
+            if plot_type in ['scatter', 'scatterplot']:
+                if x_col and y_col and x_col in data.columns and y_col in data.columns:
+                    fig = px.scatter(data, x=x_col, y=y_col, color=color_col if color_col else None,
+                                   title=f"Scatter: {y_col} vs {x_col}")
+                else:
+                    fig = go.Figure()
+                    fig.add_annotation(text="Please select columns for x and y axes",
+                                     xref="paper", yref="paper", x=0.5, y=0.5, showarrow=False)
+            
+            elif plot_type in ['line', 'lineplot']:
+                if x_col and y_col and x_col in data.columns and y_col in data.columns:
+                    fig = px.line(data, x=x_col, y=y_col, color=color_col if color_col else None,
+                                title=f"Line: {y_col} vs {x_col}")
+                else:
+                    fig = go.Figure()
+                    fig.add_annotation(text="Please select columns for x and y axes",
+                                     xref="paper", yref="paper", x=0.5, y=0.5, showarrow=False)
+            
+            elif plot_type in ['bar', 'barplot']:
+                if x_col and y_col:
+                    if x_col in data.columns and y_col in data.columns:
+                        fig = px.bar(data, x=x_col, y=y_col, color=color_col if color_col else None,
+                                   title=f"Bar: {y_col} by {x_col}")
+                    elif y_col == "count" and x_col in data.columns:
+                        counts = data[x_col].value_counts().reset_index()
+                        counts.columns = [x_col, 'count']
+                        fig = px.bar(counts, x=x_col, y='count', title=f"Count of {x_col}")
+                    else:
+                        fig = go.Figure()
+                        fig.add_annotation(text="Select columns for bar chart",
+                                         xref="paper", yref="paper", x=0.5, y=0.5, showarrow=False)
+                else:
+                    fig = go.Figure()
+                    fig.add_annotation(text="Select columns for bar chart",
+                                     xref="paper", yref="paper", x=0.5, y=0.5, showarrow=False)
+            
+            elif plot_type in ['histogram', 'hist']:
+                if len(numeric_cols) > 0:
+                    fig = px.histogram(data, x=numeric_cols[0], title=f"Histogram of {numeric_cols[0]}")
+                else:
+                    fig = go.Figure()
+                    fig.add_annotation(text="No numeric columns for histogram",
+                                     xref="paper", yref="paper", x=0.5, y=0.5, showarrow=False)
+            
+            elif plot_type in ['box', 'boxplot']:
+                if len(numeric_cols) > 0:
+                    fig = px.box(data, y=numeric_cols[0], x=categorical_cols[0] if categorical_cols else None,
+                               title=f"Box Plot of {numeric_cols[0]}")
+                else:
+                    fig = go.Figure()
+                    fig.add_annotation(text="No numeric columns for box plot",
+                                     xref="paper", yref="paper", x=0.5, y=0.5, showarrow=False)
+            
+            else:
+                # Default to scatter plot
+                if len(numeric_cols) >= 2:
+                    fig = px.scatter(data, x=numeric_cols[0], y=numeric_cols[1], 
+                                   color=color_col if color_col else None,
+                                   title=f"{plot_type.title()}: {numeric_cols[1]} vs {numeric_cols[0]}")
+                else:
+                    fig = go.Figure()
+                    fig.add_annotation(text=f"Cannot create {plot_type} plot. Use controls to select columns.",
+                                     xref="paper", yref="paper", x=0.5, y=0.5, showarrow=False)
+            
+            return fig
+            
+        except Exception as e:
+            print(f"[ERROR] Error creating {plot_type} plot: {e}")
+            fig = go.Figure()
+            fig.add_annotation(text=f"Error creating plot. Please select appropriate columns.",
+                             xref="paper", yref="paper", x=0.5, y=0.5, showarrow=False)
+            return fig
     
     def update_visualization_suggestions(self, analysis: Dict[str, Any]):
         """Update visualization suggestions based on analysis"""
@@ -294,9 +392,9 @@ class VisualizationController:
             
             try:
                 st.plotly_chart(fig, use_container_width=True)
-                print(f"[OK] [SUCCESS] Plotly chart rendered successfully")
+                print(f"[SUCCESS] Plotly chart rendered successfully")
             except Exception as e:
-                print(f"[ERROR] [ERROR] Failed to render plotly chart: {e}")
+                print(f"[ERROR] Failed to render plotly chart: {e}")
                 st.error(f"Failed to render visualization: {e}")
                 import traceback
                 traceback.print_exc()

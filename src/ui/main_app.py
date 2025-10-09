@@ -242,7 +242,7 @@ class SKAIDashApp:
             st.info("✨ AI updated recommendations based on filtered data!")
     
     def _render_recommended_plot(self, recommendation):
-        """Render plot based on AI recommendation with sidebar controls"""
+        """Render plot based on AI recommendation with controls below"""
         import plotly.express as px
         import plotly.graph_objects as go
         
@@ -252,82 +252,66 @@ class SKAIDashApp:
             st.warning("No data available")
             return
         
-        # Add sidebar controls for plot parameters
-        with st.sidebar:
-            st.markdown("---")
-            st.markdown("### 🎨 Plot Controls")
-            
-            # Get column lists
-            numeric_cols = df.select_dtypes(include=['number']).columns.tolist()
-            categorical_cols = df.select_dtypes(include=['object', 'category']).columns.tolist()
-            all_cols = df.columns.tolist()
-            
-            # X-Axis control
-            x_axis = st.selectbox(
-                "X-Axis",
-                options=all_cols,
-                index=all_cols.index(recommendation.x_axis) if recommendation.x_axis and recommendation.x_axis in all_cols else 0,
-                key="sidebar_x_axis"
-            )
-            
-            # Y-Axis control
-            y_axis = st.selectbox(
-                "Y-Axis",
-                options=numeric_cols,
-                index=numeric_cols.index(recommendation.y_axis) if recommendation.y_axis and recommendation.y_axis in numeric_cols else 0,
-                key="sidebar_y_axis"
-            ) if numeric_cols else None
-            
-            # Color By control
-            color_options = ["None"] + categorical_cols + numeric_cols
-            default_color_idx = 0
-            if recommendation.color_by and recommendation.color_by in color_options:
-                default_color_idx = color_options.index(recommendation.color_by)
-            
-            color_by = st.selectbox(
-                "Color By",
-                options=color_options,
-                index=default_color_idx,
-                key="sidebar_color"
-            )
-            color_by = None if color_by == "None" else color_by
-            
-            # Size By control (for scatter plots)
-            if recommendation.plot_type == "scatter":
-                size_options = ["None"] + numeric_cols
-                size_by = st.selectbox(
-                    "Size By",
-                    options=size_options,
-                    index=0,
-                    key="sidebar_size"
-                )
-                size_by = None if size_by == "None" else size_by
-            else:
-                size_by = None
-            
-            # Facet controls (for advanced users)
-            with st.expander("Advanced Options"):
-                facet_options = ["None"] + categorical_cols
-                
-                facet_row = st.selectbox(
-                    "Facet Row",
-                    options=facet_options,
-                    index=0,
-                    key="sidebar_facet_row"
-                )
-                facet_row = None if facet_row == "None" else facet_row
-                
-                facet_col = st.selectbox(
-                    "Facet Column",
-                    options=facet_options,
-                    index=0,
-                    key="sidebar_facet_col"
-                )
-                facet_col = None if facet_col == "None" else facet_col
+        # Get column lists
+        numeric_cols = df.select_dtypes(include=['number']).columns.tolist()
+        categorical_cols = df.select_dtypes(include=['object', 'category']).columns.tolist()
+        all_cols = df.columns.tolist()
         
-        # Use sidebar selections, fallback to AI recommendations
+        # Plot controls UNDER the plot area (not in sidebar)
+        with st.expander("🎨 Plot Controls", expanded=True):
+            col1, col2 = st.columns(2)
+            
+            with col1:
+                # X-Axis control
+                x_axis = st.selectbox(
+                    "X-Axis",
+                    options=all_cols,
+                    index=all_cols.index(recommendation.x_axis) if recommendation.x_axis and recommendation.x_axis in all_cols else 0,
+                    key="ai_x_axis"
+                )
+            
+            with col2:
+                # Y-Axis control
+                y_axis = st.selectbox(
+                    "Y-Axis",
+                    options=numeric_cols if numeric_cols else all_cols,
+                    index=numeric_cols.index(recommendation.y_axis) if recommendation.y_axis and recommendation.y_axis in numeric_cols else 0,
+                    key="ai_y_axis"
+                ) if numeric_cols or recommendation.plot_type != "histogram" else None
+            
+            col3, col4 = st.columns(2)
+            
+            with col3:
+                # Color By control
+                color_options = ["None"] + categorical_cols + numeric_cols
+                default_color_idx = 0
+                if recommendation.color_by and recommendation.color_by in color_options:
+                    default_color_idx = color_options.index(recommendation.color_by)
+                
+                color_by = st.selectbox(
+                    "Color By",
+                    options=color_options,
+                    index=default_color_idx,
+                    key="ai_color"
+                )
+                color_by = None if color_by == "None" else color_by
+            
+            with col4:
+                # Size By control (for scatter plots)
+                if recommendation.plot_type == "scatter":
+                    size_options = ["None"] + numeric_cols
+                    size_by = st.selectbox(
+                        "Size By",
+                        options=size_options,
+                        index=0,
+                        key="ai_size"
+                    )
+                    size_by = None if size_by == "None" else size_by
+                else:
+                    size_by = None
+        
+        # Create plot
         try:
-            # Create plot based on recommendation and user overrides
             plot_type = recommendation.plot_type
             
             if plot_type == "scatter":
@@ -411,32 +395,138 @@ class SKAIDashApp:
     
     def render_manual_plot_selector(self):
         """Render manual plot library selector in Tab 2"""
-        # Placeholder for Sprint 2
-        # Will show plot library with manual selection
-        st.info("📚 Manual plot selection from library - Coming in Sprint 2")
+        st.markdown("**📚 Manual Plot Selection**")
+        st.caption("Choose from all available plot types")
         
-        # For now, show quick plot buttons
-        if st.session_state.current_analysis:
-            suggestions = st.session_state.current_analysis.get('data_classification', {}).get('visualization_suggestions', [])
-            if suggestions:
-                st.markdown("**Available Plot Types:**")
-                cols = st.columns(3)
-                for i, suggestion in enumerate(suggestions[:6]):
-                    with cols[i % 3]:
-                        if st.button(suggestion['plot_type'].title(), key=f"manual_{i}", use_container_width=True):
-                            from datetime import datetime
-                            from core.event_bus import event_bus, EventType
-                            event_bus.publish_sync(
-                                EventType.VISUALIZATION_REQUESTED,
-                                {
-                                    'plot_type': suggestion['plot_type'],
-                                    'data': st.session_state.current_data,
-                                    'user_request': f"Create a {suggestion['plot_type']} plot",
-                                    'timestamp': datetime.now().isoformat()
-                                },
-                                'manual_selector'
-                            )
-                            st.rerun()
+        if st.session_state.current_data is None:
+            st.info("📤 Upload a file to start creating plots")
+            return
+        
+        # Get plot library
+        from utils.plot_library_manager import PlotLibraryManager
+        plot_manager = PlotLibraryManager()
+        available_plots = plot_manager.get_available_plots()  # Returns List[str]
+        
+        # Organize plots by category
+        plot_categories = {
+            "Basic": ["scatter", "line", "bar", "histogram", "box"],
+            "Distribution": ["violin", "box", "histogram"],
+            "Categorical": ["bar", "box", "violin"],
+        }
+        
+        # Category selector
+        category = st.selectbox(
+            "Plot Category",
+            options=list(plot_categories.keys()),
+            key="manual_category"
+        )
+        
+        # Show plots in selected category
+        st.markdown(f"**{category} Plots:**")
+        
+        # Get plots in category that are available
+        category_plots = plot_categories.get(category, [])
+        valid_plots = [p for p in category_plots if p in available_plots]
+        
+        # Display in grid
+        cols = st.columns(3)
+        for i, plot_type in enumerate(valid_plots):
+            with cols[i % 3]:
+                # Show plot button
+                if st.button(
+                    f"{plot_type.replace('_', ' ').title()}",
+                    key=f"manual_{plot_type}",
+                    use_container_width=True
+                ):
+                    st.session_state.manual_plot_selected = plot_type
+                    st.rerun()
+        
+        # If plot selected, show configuration options
+        if hasattr(st.session_state, 'manual_plot_selected') and st.session_state.manual_plot_selected:
+            selected_plot = st.session_state.manual_plot_selected
+            st.markdown("---")
+            st.markdown(f"### Configure {selected_plot.replace('_', ' ').title()} Plot")
+            
+            self._render_manual_plot_config(selected_plot)
+    
+    def _render_manual_plot_config(self, plot_type: str):
+        """Render manual plot configuration and create plot"""
+        import plotly.express as px
+        import plotly.graph_objects as go
+        
+        df = st.session_state.filtered_data if st.session_state.filtered_data is not None else st.session_state.current_data
+        
+        if df is None:
+            st.warning("No data available")
+            return
+        
+        # Get column lists
+        numeric_cols = df.select_dtypes(include=['number']).columns.tolist()
+        categorical_cols = df.select_dtypes(include=['object', 'category']).columns.tolist()
+        all_cols = df.columns.tolist()
+        
+        # Manual configuration
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            x_axis = st.selectbox("X-Axis", options=all_cols, key="manual_x")
+        
+        with col2:
+            y_axis = st.selectbox("Y-Axis", options=numeric_cols if numeric_cols else all_cols, key="manual_y") if plot_type != "histogram" else None
+        
+        col3, col4 = st.columns(2)
+        
+        with col3:
+            color_options = ["None"] + categorical_cols + numeric_cols
+            color_by = st.selectbox("Color By", options=color_options, key="manual_color")
+            color_by = None if color_by == "None" else color_by
+        
+        with col4:
+            if plot_type == "scatter":
+                size_options = ["None"] + numeric_cols
+                size_by = st.selectbox("Size By", options=size_options, key="manual_size")
+                size_by = None if size_by == "None" else size_by
+            else:
+                size_by = None
+        
+        # Create plot button
+        if st.button("🎨 Create Plot", use_container_width=True, type="primary"):
+            try:
+                # Create plot based on selections
+                if plot_type == "scatter":
+                    fig = px.scatter(df, x=x_axis, y=y_axis, color=color_by, size=size_by,
+                                   title=f"{y_axis} vs {x_axis}")
+                elif plot_type == "line":
+                    fig = px.line(df, x=x_axis, y=y_axis, color=color_by,
+                                title=f"{y_axis} over {x_axis}")
+                elif plot_type == "bar":
+                    fig = px.bar(df, x=x_axis, y=y_axis, color=color_by,
+                               title=f"{y_axis} by {x_axis}")
+                elif plot_type == "histogram":
+                    fig = px.histogram(df, x=x_axis, color=color_by,
+                                     title=f"Distribution of {x_axis}")
+                elif plot_type == "box":
+                    fig = px.box(df, x=x_axis if x_axis in categorical_cols else None, y=y_axis, color=color_by,
+                               title=f"Distribution of {y_axis}")
+                elif plot_type == "violin":
+                    fig = px.violin(df, x=x_axis if x_axis in categorical_cols else None, y=y_axis, color=color_by,
+                                  title=f"Violin Plot of {y_axis}")
+                else:
+                    # Fallback
+                    if y_axis:
+                        fig = px.scatter(df, x=x_axis, y=y_axis, color=color_by,
+                                       title=f"{plot_type.title()} Plot")
+                    else:
+                        fig = px.histogram(df, x=x_axis, color=color_by,
+                                         title=f"{plot_type.title()} Plot")
+                
+                # Display plot
+                st.plotly_chart(fig, use_container_width=True, key=f"manual_plot_{plot_type}")
+                st.success(f"✅ {plot_type.title()} plot created!")
+                
+            except Exception as e:
+                st.error(f"Error creating plot: {e}")
+                print(f"[ERROR] Manual plot creation failed: {e}")
     
     def render_data_preview_area(self):
         """Render data preview with dynamic filters"""

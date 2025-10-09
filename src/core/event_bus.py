@@ -121,7 +121,7 @@ class EventBus:
             try:
                 callback(event)
             except Exception as e:
-                print(f"[ERROR] [ERROR] Error in event callback {i+1}: {e}")
+                print(f"[ERROR] Error in event callback {i+1}: {e}")
                 import traceback
                 traceback.print_exc()
     

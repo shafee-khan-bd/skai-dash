@@ -36,14 +36,13 @@ class ChatbotSidebar:
             st.session_state.last_uploaded_filename = None
     
     def render_sidebar(self) -> None:
-        """Render the enhanced chatbot sidebar"""
+        """Render the streamlined chatbot sidebar"""
         with st.sidebar:
             self.render_header()
             self.render_file_upload()
             self.render_ai_insights_toggle()
             self.render_chat_interface()
-            self.render_quick_actions()
-            self.render_visualization_suggestions()
+            # Quick actions and visualizations removed per user request
     
     def render_ai_insights_toggle(self):
         """Render AI insights toggle (opt-in feature)"""

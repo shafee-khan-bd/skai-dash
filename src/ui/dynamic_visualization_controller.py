@@ -51,7 +51,7 @@ class DynamicVisualizationController:
             else:
                 print("[WARNING] Missing data or plot_type in visualization request")
         except Exception as e:
-            print(f"[ERROR] [ERROR] Error handling visualization request: {e}")
+            print(f"[ERROR] Error handling visualization request: {e}")
             import traceback
             traceback.print_exc()
     
@@ -84,7 +84,7 @@ class DynamicVisualizationController:
                 pass  # Same file, keep visualizations
             
         except Exception as e:
-            print(f"[ERROR] [ERROR] Error handling data upload: {e}")
+            print(f"[ERROR] Error handling data upload: {e}")
             import traceback
             traceback.print_exc()
     
@@ -155,11 +155,11 @@ class DynamicVisualizationController:
                 'dynamic_visualization_controller'
             )
             
-            print(f"[OK] [SUCCESS] Dynamic visualization created successfully")
+            print(f"[SUCCESS] Dynamic visualization created successfully")
             return visualization
             
         except Exception as e:
-            print(f"[ERROR] [ERROR] Error creating dynamic visualization: {e}")
+            print(f"[ERROR] Error creating dynamic visualization: {e}")
             import traceback
             traceback.print_exc()
             return None
@@ -380,7 +380,7 @@ class DynamicVisualizationController:
             return fig
             
         except Exception as e:
-            print(f"[ERROR] [ERROR] Error creating {plot_type} plot: {e}")
+            print(f"[ERROR] Error creating {plot_type} plot: {e}")
             # Return empty figure with error message
             fig = go.Figure()
             fig.add_annotation(text=f"Error creating plot. Please select appropriate columns using the controls.",
@@ -497,7 +497,7 @@ class DynamicVisualizationController:
                 self._update_plot_from_widgets()
                 
         except Exception as e:
-            print(f"[ERROR] [ERROR] Error rendering widget {widget.plot_option}: {e}")
+            print(f"[ERROR] Error rendering widget {widget.plot_option}: {e}")
     
     def _get_widget_category(self, plot_option: str) -> str:
         """Get widget category from plot option"""
@@ -535,7 +535,7 @@ class DynamicVisualizationController:
             
             # Render the plot
             st.plotly_chart(fig, use_container_width=True)
-            print(f"[OK] [SUCCESS] Updated plot rendered successfully")
+            print(f"[SUCCESS] Updated plot rendered successfully")
             
             # Show visualization info
             with st.expander("📊 Visualization Details"):
@@ -553,7 +553,7 @@ class DynamicVisualizationController:
                             st.write(f"- {widget.label}: {value}")
             
         except Exception as e:
-            print(f"[ERROR] [ERROR] Error rendering updated plot: {e}")
+            print(f"[ERROR] Error rendering updated plot: {e}")
             st.error(f"Error updating plot: {e}")
     
     def _update_plot_from_widgets(self):
