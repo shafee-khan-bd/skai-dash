@@ -46,13 +46,13 @@ python run_app.py
 #### Option 3: Setup Environment
 ```bash
 # Set up virtual environment and dependencies automatically
-python setup_environment.py
+python scripts/setup_environment.py
 ```
 
 #### Option 4: Create Desktop Shortcut
 ```bash
 # Create a desktop shortcut for one-click access
-python create_desktop_shortcut.py
+python scripts/create_shortcut.py
 ```
 
 ### Launcher Features
@@ -114,19 +114,19 @@ The application is configured with three AI models:
 #### Method 1: Command Line Tool (Recommended)
 ```bash
 # List all available models
-python switch_ai_model.py list
+python scripts/switch_ai_model.py list
 
 # Show current active model
-python switch_ai_model.py current
+python scripts/switch_ai_model.py current
 
 # Switch to primary (Ollama) model
-python switch_ai_model.py switch primary
+python scripts/switch_ai_model.py switch primary
 
 # Switch to temporary (cloud) model
-python switch_ai_model.py switch temporary
+python scripts/switch_ai_model.py switch temporary
 
 # Switch to fallback model
-python switch_ai_model.py switch fallback
+python scripts/switch_ai_model.py switch fallback
 ```
 
 #### Method 2: Manual Configuration
@@ -159,7 +159,7 @@ ai_models:
 ### Testing AI Connection
 ```bash
 # Test current AI model connection
-python test_connection.py
+python scripts/test_connection.py
 
 # Expected output for successful connection:
 # Current model: temporary (openai_compatible)
@@ -277,45 +277,111 @@ SYNTHETIC_DATA_PATH=./data/synthetic/
 
 ## 🏗️ Architecture
 
-### Modular Design
+### Project Structure
 ```
-src/
-├── agents/           # AI agents for analysis and code generation
-├── core/            # Core functionality (AI client, session management)
-├── ui/              # User interface components
-├── utils/           # Utilities (plot library, data processing)
-└── testing/         # Test scenarios and synthetic data
+skai-dash/
+├── 📄 README.md                    # This file - main documentation
+├── 📄 QUICK_START.md              # Getting started guide
+├── 📄 QUICK_REFERENCE.md          # Quick tips and commands
+├── 🚀 launch_skai_dash.bat       # Windows launcher
+├── 🚀 launch.py                   # Python launcher
+├── ⚙️ config.yaml                 # Configuration file
+├── 📋 requirements.txt            # Python dependencies
+│
+├── 📁 docs/                       # 📚 All documentation
+│   ├── README.md                  # Documentation index
+│   ├── PROJECT_SPECIFICATION.md  # Project overview
+│   ├── IMPLEMENTATION_SUMMARY.md # Latest features
+│   ├── PLOT_LIBRARY_COMPLETE.md  # All 18 plot types
+│   ├── TESTING_GUIDE.md          # Test procedures
+│   ├── OLLAMA_API_GUIDE.md       # AI setup guide
+│   ├── AI_RECOMMENDATION_FLOW.md # AI system details
+│   └── ...more technical docs...
+│
+├── 📁 src/                        # 💻 Source code
+│   ├── agents/                    # AI agents
+│   ├── core/                      # Core functionality
+│   ├── ui/                        # Streamlit interface
+│   └── utils/                     # Utilities + plot_library.json
+│
+├── 📁 scripts/                    # 🛠️ Utility scripts
+│   ├── README.md                  # Scripts documentation
+│   ├── create_shortcut.py        # Desktop shortcut creator
+│   ├── setup_environment.py      # Environment setup
+│   ├── stop_streamlit.py         # Stop running instances
+│   ├── switch_ai_model.py        # Switch AI models
+│   ├── test_connection.py        # Test AI connection
+│   └── restart_app.py            # Restart application
+│
+├── 📁 data/                       # 📊 Data storage
+│   ├── synthetic/                 # Example datasets
+│   └── user_uploads/              # User uploaded files
+│
+├── 📁 tests/                      # 🧪 Test files
+│   ├── README.md                  # Testing documentation
+│   ├── optical_engineering_workflows.py
+│   └── data/                      # Test datasets
+│
+├── 📁 templates/                  # 📋 Templates (future)
+│   ├── plot_templates/
+│   └── streamlit_templates/
+│
+└── 📁 colab_ai_model/            # ☁️ Backup AI via Colab
+    └── colab_mistral_llama_setup.ipynb
 ```
 
 ### Key Components
 - **AI Client**: Universal client supporting multiple AI endpoints
-- **Data Analyzer**: Library-first approach with minimal AI dependency
-- **Code Generator**: Dynamic Streamlit dashboard generation
+- **Data Analyzer**: Library-first approach with minimal AI dependency  
+- **Plot Renderer**: Dynamic rendering for all 18 plot types from JSON
 - **Event Bus**: Decoupled component communication
-- **Adaptive Widgets**: AI-powered dynamic UI controls
+- **Smart Parameter Selector**: Intelligent column selection from rules
+
+### JSON-Driven Architecture
+- **Plot Library**: All plot types defined in `src/utils/plot_library.json`
+- **No Hardcoding**: Add new plots by updating JSON only
+- **Dynamic Rendering**: Works for any plot type automatically
+- **Smart Defaults**: Rule-based parameter selection
+
+## 📚 Documentation
+
+### Quick Links
+- **📖 [Full Documentation Index](docs/README.md)** - Complete documentation hub
+- **🚀 [Quick Start Guide](QUICK_START.md)** - Get started in 5 minutes
+- **📋 [Quick Reference](QUICK_REFERENCE.md)** - Commands and tips
+- **🧪 [Testing Guide](docs/TESTING_GUIDE.md)** - Test procedures
+- **🤖 [AI Setup Guide](docs/OLLAMA_API_GUIDE.md)** - Configure AI models
+- **📊 [Plot Library](docs/PLOT_LIBRARY_COMPLETE.md)** - All 18 plot types
+
+### For Developers
+- **[Project Specification](docs/PROJECT_SPECIFICATION.md)** - Project goals and design
+- **[Implementation Summary](docs/IMPLEMENTATION_SUMMARY.md)** - Latest features
+- **[JSON Architecture](docs/JSON_DRIVEN_IMPLEMENTATION_COMPLETE.md)** - System architecture
+- **[AI System](docs/AI_RECOMMENDATION_FLOW.md)** - AI recommendation flow
+
+### For System Admin
+- **[Scripts Documentation](scripts/README.md)** - All utility scripts
+- **[Colab AI Backup](colab_ai_model/)** - Emergency AI via Cloudflare tunnel
 
 ## 🧪 Testing
 
 ### Run Test Suite
 ```bash
 # Test AI connection
-python test_connection.py
-
-# Test specific components
-python -m pytest src/testing/
+python scripts/test_connection.py
 
 # Test optical engineering workflows
-python src/testing/optical_engineering_workflows.py
+python tests/optical_engineering_workflows.py
 ```
 
-### Synthetic Data
-The system includes synthetic datasets for testing:
+### Test Data
+See [tests/README.md](tests/README.md) for details on available test datasets:
 - Spectrum analyzer data
 - Oscilloscope measurements
 - Optical measurements
-- Electrical circuit data
 - Laser characterization
 - Fiber optic test results
+- Optical network data
 
 ## 🚨 Troubleshooting
 
@@ -324,13 +390,13 @@ The system includes synthetic datasets for testing:
 #### AI Model Connection Failed
 ```bash
 # Check current model
-python switch_ai_model.py current
+python scripts/switch_ai_model.py current
 
 # Test connection
-python test_connection.py
+python scripts/test_connection.py
 
 # Switch to different model
-python switch_ai_model.py switch temporary
+python scripts/switch_ai_model.py switch temporary
 ```
 
 #### Application Won't Start
@@ -343,7 +409,7 @@ The launcher automatically frees up port 8501 before starting. If you still have
 
 ```bash
 # Manual cleanup utility
-python stop_streamlit.py
+python scripts/stop_streamlit.py
 
 # Or use a different port
 python launch.py --port 8502
@@ -374,17 +440,17 @@ This shows detailed debug information in the application.
 
 #### Switch to Primary (Ollama)
 - **When**: Local development, data privacy requirements
-- **Command**: `python switch_ai_model.py switch primary`
+- **Command**: `python scripts/switch_ai_model.py switch primary`
 - **Requirements**: Ollama server running on `http://10.1.10.158:11434`
 
 #### Switch to Temporary (Cloud)
 - **When**: Primary model unavailable, remote access needed
-- **Command**: `python switch_ai_model.py switch temporary`
+- **Command**: `python scripts/switch_ai_model.py switch temporary`
 - **Requirements**: Internet connection, cloud endpoint accessible
 
 #### Switch to Fallback (Local)
 - **When**: Both primary and temporary models unavailable
-- **Command**: `python switch_ai_model.py switch fallback`
+- **Command**: `python scripts/switch_ai_model.py switch fallback`
 - **Requirements**: Local Ollama server on `http://localhost:11434`
 
 ### Model Comparison
@@ -413,7 +479,7 @@ ai_models:
 
 Then switch to it:
 ```bash
-python switch_ai_model.py switch custom_model
+python scripts/switch_ai_model.py switch custom_model
 ```
 
 ### Export Functionality
@@ -455,13 +521,13 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 ### Reporting Issues
 When reporting issues, include:
-- Current AI model: `python switch_ai_model.py current`
+- Current AI model: `python scripts/switch_ai_model.py current`
 - Python version: `python --version`
 - Error messages and logs
 - Steps to reproduce the issue
 
 ---
 
-**Last Updated**: January 2025  
-**Version**: 1.0  
-**Status**: Production Ready
+**Last Updated**: October 2025  
+**Version**: 2.0 (JSON-Driven Architecture)  
+**Status**: Production Ready ✅

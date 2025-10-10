@@ -1,55 +1,411 @@
-# Ollama API Integration Guide
+# 🤖 AI Model Setup Guide
 
-This guide provides comprehensive information for integrating with Ollama API endpoints in the SKAI-DASH application.
+**Complete guide for setting up local and cloud AI models for SKAI-DASH**
 
-## Table of Contents
-- [API Endpoint and Request Format](#api-endpoint-and-request-format)
-- [Request Structure](#request-structure)
-- [Response Structure](#response-structure)
-- [Error Handling](#error-handling)
-- [Configuration Examples](#configuration-examples)
-- [Testing Commands](#testing-commands)
+---
 
-## API Endpoint and Request Format
+## 📋 **Table of Contents**
 
-### Base Configuration
-- **API URL**: `http://10.1.10.158:11434/api/generate`
-- **Method**: `POST`
-- **Content-Type**: `application/json`
-- **Model**: `hf.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF:Q4_K_M`
+1. [Method 1: Local Ollama Server (Primary)](#method-1-local-ollama-server-primary)
+2. [Method 2: Cloud AI via Colab (Backup)](#method-2-cloud-ai-via-colab-backup)
+3. [Testing Your Connection](#testing-your-connection)
+4. [API Reference](#api-reference)
+5. [Troubleshooting](#troubleshooting)
 
-### Alternative Endpoints
-The application supports multiple endpoint configurations:
+---
+
+## 🖥️ **Method 1: Local Ollama Server (Primary)**
+
+**Best for**: Data privacy, fast local inference, no internet dependency
+
+### **Prerequisites**:
+- Ollama installed on host PC
+- Network connectivity between host and client PCs
+- ~4.4 GB free disk space for model
+
+---
+
+### **Step 1: Server Setup - Launching Ollama for Remote Access** 🚀
+
+The key to remote access is ensuring the Ollama server binds to the network IP, not just localhost.
+
+#### **1.1 Quit Ollama GUI App**
+If the Ollama desktop application is running:
+- Find its icon in the system tray
+- Right-click and select **Quit** or **Exit**
+
+#### **1.2 Launch from PowerShell**
+Open PowerShell **as Administrator** on the host PC:
+
+```powershell
+# Set Ollama to listen on all network interfaces
+$env:OLLAMA_HOST = "0.0.0.0"
+
+# Start Ollama server
+ollama serve
+```
+
+**Important**: Keep this PowerShell window open to keep the server running!
+
+**Expected Output**:
+```
+time=2025-10-10T14:30:00.000Z level=INFO msg="Listening on 0.0.0.0:11434"
+```
+
+---
+
+### **Step 2: Model Download and Installation** 💾
+
+Use the `ollama run` command to automatically download and register the model.
+
+#### **2.1 Download Mistral 7B Model**
+
+In a **separate PowerShell window** (or the same one after stopping the server), run:
+
+```bash
+ollama run hf.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF:Q4_K_M
+```
+
+**What happens**:
+1. Ollama downloads the model (~4.4 GB)
+2. Model is registered in Ollama
+3. Interactive session starts
+
+**Expected Output**:
+```
+pulling manifest
+pulling 2af3b81862c6... 100% ▕████████████████▏ 4.4 GB
+pulling 8c17c2ebb0ea... 100% ▕████████████████▏ 7.0 KB
+pulling 7c23fb36d801... 100% ▕████████████████▏ 4.8 KB
+pulling 2e0493f67d0c... 100% ▕████████████████▏   59 B
+pulling fa304d675061... 100% ▕████████████████▏   91 B
+pulling 42ba7f8a01dd... 100% ▕████████████████▏  557 B
+verifying sha256 digest
+writing manifest
+success
+
+>>> 
+```
+
+#### **2.2 Test the Model**
+Type a test question in the interactive session:
+
+```
+>>> What is your name?
+```
+
+You should see a response from the model.
+
+#### **2.3 Exit Interactive Session**
+Press `Ctrl+D` or type `/bye` to exit.
+
+The model is now registered and ready for API calls!
+
+---
+
+### **Step 3: Query from Client PC** 💻
+
+Now you can query the model from any PC on your network.
+
+#### **3.1 PowerShell Single-Line Command**
+
+**Host IP**: `10.1.10.158`  
+**Model Name**: `hf.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF:Q4_K_M`
+
+Copy and paste this **entire single line** into PowerShell on your client PC:
+
+```powershell
+$jsonPayload=@{model="hf.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF:Q4_K_M";prompt="What is your name?";stream=$false}; $response=Invoke-RestMethod -Uri "http://10.1.10.158:11434/api/generate" -Method POST -ContentType "application/json" -Body ($jsonPayload|ConvertTo-Json); $response
+```
+
+**Expected Output**:
+```
+model              : hf.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF:Q4_K_M
+created_at         : 2025-10-10T14:35:00.000Z
+response           : I am an AI model, specifically a Mistral 7B Instruct model...
+done               : True
+done_reason        : stop
+total_duration     : 30401656000
+prompt_eval_count  : 14
+eval_count         : 129
+eval_duration      : 29403528100
+```
+
+**The AI's response is in the `response` field!**
+
+#### **3.2 Alternative: Multi-Line PowerShell**
+
+For readability, you can use this multi-line version:
+
+```powershell
+# Define the JSON payload
+$jsonPayload = @{
+    model = "hf.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF:Q4_K_M"
+    prompt = "What is your name?"
+    stream = $false
+}
+
+# Send the request
+$response = Invoke-RestMethod `
+    -Uri "http://10.1.10.158:11434/api/generate" `
+    -Method POST `
+    -ContentType "application/json" `
+    -Body ($jsonPayload | ConvertTo-Json)
+
+# Display the response
+Write-Output "AI Response:"
+Write-Output $response.response
+```
+
+#### **3.3 Python Test Script**
+
+```python
+import requests
+
+def test_ollama():
+    url = "http://10.1.10.158:11434/api/generate"
+    payload = {
+        "model": "hf.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF:Q4_K_M",
+        "prompt": "What is your name?",
+        "stream": False
+    }
+    
+    response = requests.post(url, json=payload, timeout=30)
+    response.raise_for_status()
+    data = response.json()
+    
+    print("AI Response:", data.get("response"))
+    return data
+
+# Run test
+result = test_ollama()
+```
+
+---
+
+### **Step 4: Configure SKAI-DASH**
+
+Update `config.yaml` to use your local Ollama server:
 
 ```yaml
-# Primary endpoint
-primary:
-  url: "http://10.1.10.158:11434"
-  model: "hf.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF:Q4_K_M"
-
-# Alternative endpoint (if primary fails)
-fallback:
-  url: "http://localhost:11434"
-  model: "mistral:7b-instruct"
-
-# Custom endpoint (user-defined)
-custom:
-  url: "http://your-server:11434"
-  model: "your-model-name"
+ai_models:
+  primary:
+    type: "ollama"
+    url: "http://10.1.10.158:11434"
+    model: "hf.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF:Q4_K_M"
+    timeout: 120
+    max_retries: 3
 ```
 
-## Request Structure
+---
 
-### Basic Request Format
-```json
-{
-  "model": "hf.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF:Q4_K_M",
-  "prompt": "Your instruction here",
-  "stream": false
+## ☁️ **Method 2: Cloud AI via Colab (Backup)**
+
+**Best for**: When local Ollama is unavailable, remote access, no local GPU
+
+### **What is This?**
+This method runs the AI model in Google Colab (free GPU) and exposes it via a Cloudflare tunnel, making it accessible from anywhere.
+
+### **Step 1: Open Colab Notebook**
+
+Navigate to:
+```
+colab_ai_model/colab_mistral_llama_setup.ipynb
+```
+
+Upload this notebook to Google Colab.
+
+---
+
+### **Step 2: Run Colab Cells in Order**
+
+#### **Cell 1: Install Dependencies**
+```python
+# Installs llama-cpp-python and dependencies
+# Runtime: ~5 minutes
+```
+
+#### **Cell 2: Download Model**
+```python
+# Downloads Mistral 7B Q4_K_M model
+# Runtime: ~30 seconds (4.1 GB)
+```
+
+#### **Cell 3: Install Server Package**
+```python
+# Installs llama-cpp-python[server]
+# Runtime: ~10 seconds
+```
+
+#### **Cell 4: Start AI Server**
+```python
+# Starts OpenAI-compatible server on port 8000
+# Keeps running in background
+```
+
+#### **Cell 5: Create Public Tunnel**
+```python
+# Creates Cloudflare tunnel
+# Exposes local server to internet
+# Runtime: ~7 seconds
+```
+
+**Expected Output**:
+```
+PUBLIC_URL: https://fishing-resistant-with-cheap.trycloudflare.com
+SUBDOMAIN: fishing-resistant-with-cheap
+```
+
+**Copy the PUBLIC_URL** - you'll need this!
+
+---
+
+### **Step 3: Test Connection**
+
+#### **Cell 6: Test from Colab**
+```bash
+# Automatically tests the connection
+# Expected: JSON response with AI message
+```
+
+---
+
+### **Step 4: Use from Client PC**
+
+#### **PowerShell**:
+```powershell
+# Replace with your actual PUBLIC_URL
+$url = "https://fishing-resistant-with-cheap.trycloudflare.com"
+
+$jsonPayload = @{
+    model = "local-mistral"
+    messages = @(
+        @{role="system"; content="You are a helpful coding assistant."},
+        @{role="user"; content="What is your name?"}
+    )
+    temperature = 0.7
+    stream = $false
 }
+
+$response = Invoke-RestMethod `
+    -Uri "$url/v1/chat/completions" `
+    -Method POST `
+    -ContentType "application/json" `
+    -Headers @{Authorization="Bearer no-key"} `
+    -Body ($jsonPayload | ConvertTo-Json -Depth 10)
+
+Write-Output $response.choices[0].message.content
 ```
 
-### Advanced Request Options
+#### **Python**:
+```python
+from openai import OpenAI
+
+# Replace with your actual PUBLIC_URL
+client = OpenAI(
+    base_url="https://fishing-resistant-with-cheap.trycloudflare.com/v1",
+    api_key="no-key"
+)
+
+resp = client.chat.completions.create(
+    model="local-mistral",
+    messages=[
+        {"role": "system", "content": "You are a helpful coding assistant."},
+        {"role": "user", "content": "What is your name?"}
+    ],
+    temperature=0.7
+)
+
+print(resp.choices[0].message.content)
+```
+
+---
+
+### **Step 5: Configure SKAI-DASH for Colab**
+
+Update `config.yaml`:
+
+```yaml
+ai_models:
+  temporary:
+    type: "openai_compatible"
+    url: "https://fishing-resistant-with-cheap.trycloudflare.com"
+    model: "local-mistral"
+    api_key: "no-key"
+    timeout: 120
+    max_retries: 3
+    api_path: "/v1/chat/completions"
+  
+  active: "temporary"  # Switch to Colab
+```
+
+Or use the script:
+```bash
+python scripts/switch_ai_model.py switch temporary
+```
+
+---
+
+### **Important Notes for Colab Method**:
+
+#### **⚠️ Limitations**:
+- **Session Duration**: Colab sessions timeout after inactivity
+- **URL Changes**: Each session gets a new Cloudflare URL
+- **Performance**: Depends on Colab GPU allocation
+- **Rate Limits**: Google Colab has usage limits
+
+#### **✅ Advantages**:
+- **Free GPU**: No cost for Colab usage (with limits)
+- **Remote Access**: Works from anywhere with internet
+- **No Local Setup**: No need for local GPU or model
+- **Backup Option**: Perfect when local Ollama is down
+
+#### **🔄 Restarting**:
+If Colab session times out:
+1. Re-run Cell 4 (Start Server)
+2. Re-run Cell 5 (Create Tunnel)
+3. Get new PUBLIC_URL
+4. Update `config.yaml` or re-run switch script
+
+---
+
+## 🧪 **Testing Your Connection**
+
+### **Method 1: Test Script**
+```bash
+python scripts/test_connection.py
+```
+
+**Expected Output**:
+```
+Current model: primary (ollama)
+URL: http://10.1.10.158:11434
+Testing connection...
+Response: [AI response text]
+SUCCESS: Connection is working!
+```
+
+### **Method 2: PowerShell Quick Test**
+```powershell
+# For Ollama
+$jsonPayload=@{model="hf.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF:Q4_K_M";prompt="Say 'ready'";stream=$false}; (Invoke-RestMethod -Uri "http://10.1.10.158:11434/api/generate" -Method POST -ContentType "application/json" -Body ($jsonPayload|ConvertTo-Json)).response
+```
+
+### **Method 3: From SKAI-DASH App**
+1. Launch application
+2. Upload any data file
+3. Check if AI recommendations appear
+4. If AI works → Connection successful!
+
+---
+
+## 📖 **API Reference**
+
+### **Ollama API Format**
+
+**Endpoint**: `/api/generate`
+
+**Request**:
 ```json
 {
   "model": "hf.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF:Q4_K_M",
@@ -57,255 +413,261 @@ custom:
   "stream": false,
   "options": {
     "temperature": 0.7,
-    "top_p": 0.9,
-    "max_tokens": 500,
-    "repeat_penalty": 1.1
-  },
-  "context": "Previous conversation context"
+    "max_tokens": 500
+  }
 }
 ```
 
-### Request Parameters
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `model` | string | Yes | Exact name of the model to use |
-| `prompt` | string | Yes | Text instruction for the model |
-| `stream` | boolean | Yes | Use `false` for single response block |
-| `options` | object | No | Model-specific parameters |
-| `context` | array | No | Conversation context array |
-| `format` | string | No | Response format (json, etc.) |
-
-### Model Options
-
-| Option | Type | Range | Default | Description |
-|--------|------|-------|---------|-------------|
-| `temperature` | float | 0.0 - 2.0 | 0.7 | Controls randomness |
-| `top_p` | float | 0.0 - 1.0 | 0.9 | Nucleus sampling |
-| `max_tokens` | integer | 1 - 4096 | 2048 | Maximum response length |
-| `repeat_penalty` | float | 0.0 - 2.0 | 1.1 | Penalty for repetition |
-| `stop` | array | - | [] | Stop sequences |
-
-## Response Structure
-
-### Successful Response
+**Response**:
 ```json
 {
   "model": "hf.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF:Q4_K_M",
-  "created_at": "2025-09-19T14:28:37.8444796Z",
-  "response": "The AI generated response text here...",
+  "created_at": "2025-10-10T14:30:00Z",
+  "response": "AI generated text here",
   "done": true,
   "done_reason": "stop",
   "total_duration": 30401656000,
-  "load_duration": 1000000000,
   "prompt_eval_count": 14,
-  "prompt_eval_duration": 1000000000,
-  "eval_count": 129,
-  "eval_duration": 29403528100,
-  "context": [1, 2, 3, 4, 5]
+  "eval_count": 129
 }
 ```
 
-### Response Fields
+### **Colab API Format (OpenAI-Compatible)**
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `model` | string | Confirms the model that was used |
-| `created_at` | string | ISO timestamp of response creation |
-| `response` | string | **Main output - AI generated text** |
-| `done` | boolean | Indicates if generation is complete |
-| `done_reason` | string | Why generation stopped (stop, length, etc.) |
-| `total_duration` | integer | Total processing time (nanoseconds) |
-| `load_duration` | integer | Model loading time (nanoseconds) |
-| `prompt_eval_count` | integer | Number of tokens in prompt |
-| `prompt_eval_duration` | integer | Prompt evaluation time |
-| `eval_count` | integer | Number of tokens generated |
-| `eval_duration` | integer | Generation time |
-| `context` | array | Context for follow-up requests |
+**Endpoint**: `/v1/chat/completions`
 
-### Done Reasons
-
-| Reason | Description |
-|--------|-------------|
-| `stop` | Normal completion (stop token reached) |
-| `length` | Hit maximum token limit |
-| `eos_token` | End of sequence token reached |
-| `stop_token` | Custom stop token reached |
-
-## Error Handling
-
-### Common Error Responses
-
-#### 400 Bad Request
+**Request**:
 ```json
 {
-  "error": "invalid request format"
+  "model": "local-mistral",
+  "messages": [
+    {"role": "system", "content": "You are a helpful assistant."},
+    {"role": "user", "content": "Your question here"}
+  ],
+  "temperature": 0.7,
+  "stream": false
 }
 ```
 
-#### 404 Model Not Found
+**Response**:
 ```json
 {
-  "error": "model not found"
-}
-```
-
-#### 500 Internal Server Error
-```json
-{
-  "error": "internal server error"
-}
-```
-
-### Error Handling Strategy
-1. **Retry Logic**: Implement exponential backoff for transient errors
-2. **Fallback Endpoints**: Try alternative endpoints if primary fails
-3. **Timeout Handling**: Set appropriate timeouts for requests
-4. **Rate Limiting**: Implement client-side rate limiting if needed
-
-## Configuration Examples
-
-### Python Configuration
-```python
-# config.yaml
-ollama:
-  endpoints:
-    primary:
-      url: "http://10.1.10.158:11434"
-      model: "hf.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF:Q4_K_M"
-      timeout: 30
-      max_retries: 3
-    fallback:
-      url: "http://localhost:11434"
-      model: "mistral:7b-instruct"
-      timeout: 30
-      max_retries: 2
-  
-  default_options:
-    temperature: 0.7
-    max_tokens: 500
-    stream: false
-```
-
-### Environment Variables
-```bash
-# .env file
-OLLAMA_PRIMARY_URL=http://10.1.10.158:11434
-OLLAMA_PRIMARY_MODEL=hf.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF:Q4_K_M
-OLLAMA_FALLBACK_URL=http://localhost:11434
-OLLAMA_FALLBACK_MODEL=mistral:7b-instruct
-OLLAMA_TIMEOUT=30
-OLLAMA_MAX_RETRIES=3
-```
-
-## Testing Commands
-
-### PowerShell Test
-```powershell
-# Test basic connectivity
-$jsonPayload = @{
-    model = "hf.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF:Q4_K_M"
-    prompt = "Why is the sky blue?"
-    stream = $false
-}
-
-$response = Invoke-RestMethod -Uri "http://10.1.10.158:11434/api/generate" -Method POST -ContentType "application/json" -Body ($jsonPayload | ConvertTo-Json)
-Write-Output $response.response
-```
-
-### Python Test
-```python
-import requests
-import json
-
-def test_ollama_connection():
-    url = "http://10.1.10.158:11434/api/generate"
-    payload = {
-        "model": "hf.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF:Q4_K_M",
-        "prompt": "Why is the sky blue?",
-        "stream": False
+  "id": "chatcmpl-xxx",
+  "object": "chat.completion",
+  "created": 1759525201,
+  "model": "local-mistral",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "content": "AI response here",
+        "role": "assistant"
+      },
+      "finish_reason": "stop"
     }
-    
-    try:
-        response = requests.post(url, json=payload, timeout=30)
-        response.raise_for_status()
-        data = response.json()
-        return data.get("response", "No response received")
-    except requests.exceptions.RequestException as e:
-        return f"Error: {e}"
-
-# Test the connection
-result = test_ollama_connection()
-print(result)
-```
-
-### cURL Test
-```bash
-curl -X POST http://10.1.10.158:11434/api/generate \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "hf.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF:Q4_K_M",
-    "prompt": "Why is the sky blue?",
-    "stream": false
-  }'
-```
-
-## Best Practices
-
-### Prompt Engineering
-1. **Be Specific**: Provide clear, detailed instructions
-2. **Use Context**: Include relevant data information in prompts
-3. **Set Boundaries**: Specify output format and length limits
-4. **Provide Examples**: Include examples when possible
-
-### Performance Optimization
-1. **Batch Requests**: Group related requests when possible
-2. **Cache Responses**: Cache common responses to reduce API calls
-3. **Monitor Usage**: Track token usage and response times
-4. **Optimize Prompts**: Keep prompts concise but informative
-
-### Security Considerations
-1. **Validate Input**: Sanitize user inputs before sending to API
-2. **Rate Limiting**: Implement client-side rate limiting
-3. **Error Logging**: Log errors without exposing sensitive data
-4. **Network Security**: Use HTTPS when possible
-
-## Troubleshooting
-
-### Common Issues
-
-#### Connection Refused
-- Check if Ollama server is running
-- Verify the correct IP address and port
-- Ensure firewall allows the connection
-
-#### Model Not Found
-- Verify the exact model name
-- Check if model is installed on the server
-- Try alternative model names
-
-#### Timeout Errors
-- Increase timeout values
-- Check network connectivity
-- Consider using smaller prompts
-
-#### Invalid Response Format
-- Verify JSON structure in request
-- Check Content-Type header
-- Validate model parameters
-
-### Debug Mode
-Enable debug mode in configuration to see detailed request/response information:
-
-```python
-# Enable debug logging
-import logging
-logging.basicConfig(level=logging.DEBUG)
+  ],
+  "usage": {
+    "prompt_tokens": 17,
+    "completion_tokens": 48,
+    "total_tokens": 65
+  }
+}
 ```
 
 ---
 
-**Last Updated**: September 19, 2025  
-**Version**: 1.0  
-**Status**: Active
+## 🔧 **Troubleshooting**
 
+### **Ollama Issues**
+
+#### **❌ Connection Refused**
+**Problem**: Cannot connect to `http://10.1.10.158:11434`
+
+**Solutions**:
+1. Check Ollama server is running:
+   ```powershell
+   # On host PC
+   Get-Process ollama
+   ```
+
+2. Verify `OLLAMA_HOST` is set:
+   ```powershell
+   $env:OLLAMA_HOST = "0.0.0.0"
+   ollama serve
+   ```
+
+3. Check firewall allows port 11434
+
+4. Ping host PC from client:
+   ```powershell
+   Test-NetConnection -ComputerName 10.1.10.158 -Port 11434
+   ```
+
+#### **❌ Model Not Found**
+**Problem**: Error says model not found
+
+**Solutions**:
+1. List available models:
+   ```bash
+   ollama list
+   ```
+
+2. Re-download model:
+   ```bash
+   ollama pull hf.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF:Q4_K_M
+   ```
+
+3. Check exact model name (case-sensitive!)
+
+#### **❌ Slow Responses**
+**Problem**: Requests take too long
+
+**Solutions**:
+1. Increase timeout in `config.yaml`:
+   ```yaml
+   timeout: 120  # seconds
+   ```
+
+2. Check GPU availability:
+   ```bash
+   nvidia-smi  # On host PC
+   ```
+
+3. Use smaller prompts
+
+---
+
+### **Colab Issues**
+
+#### **❌ Session Timed Out**
+**Problem**: Colab stopped running
+
+**Solutions**:
+1. Re-run Cell 4 (Start Server)
+2. Re-run Cell 5 (Create Tunnel)
+3. Get new PUBLIC_URL
+4. Update configuration
+
+#### **❌ Tunnel Not Created**
+**Problem**: No PUBLIC_URL in Cell 5 output
+
+**Solutions**:
+1. Re-run Cell 5
+2. Check Colab has internet access
+3. Wait 10-15 seconds for tunnel creation
+
+#### **❌ API Not Responding**
+**Problem**: Requests to Cloudflare URL fail
+
+**Solutions**:
+1. Check Cell 6 test passes
+2. Verify URL is correct (no typos)
+3. Check corporate firewall isn't blocking Cloudflare
+4. Try from different network
+
+---
+
+### **SKAI-DASH Issues**
+
+#### **❌ AI Recommendations Not Appearing**
+**Problem**: App loads but no AI suggestions
+
+**Solutions**:
+1. Test connection:
+   ```bash
+   python scripts/test_connection.py
+   ```
+
+2. Check active model:
+   ```bash
+   python scripts/switch_ai_model.py current
+   ```
+
+3. Switch to working model:
+   ```bash
+   python scripts/switch_ai_model.py switch temporary
+   ```
+
+4. Check `config.yaml` has correct URL
+
+---
+
+## 🎯 **Quick Reference**
+
+### **Ollama Commands**
+```bash
+# List models
+ollama list
+
+# Download model
+ollama pull hf.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF:Q4_K_M
+
+# Run model interactively
+ollama run hf.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF:Q4_K_M
+
+# Start server for remote access
+$env:OLLAMA_HOST = "0.0.0.0"; ollama serve
+
+# Remove model
+ollama rm hf.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF:Q4_K_M
+```
+
+### **SKAI-DASH Commands**
+```bash
+# Test connection
+python scripts/test_connection.py
+
+# Switch to Ollama
+python scripts/switch_ai_model.py switch primary
+
+# Switch to Colab
+python scripts/switch_ai_model.py switch temporary
+
+# Check current model
+python scripts/switch_ai_model.py current
+```
+
+---
+
+## 📊 **Comparison**
+
+| Feature | Local Ollama | Colab + Tunnel |
+|---------|-------------|----------------|
+| **Speed** | ⚡ Very Fast | 🐢 Medium |
+| **Privacy** | 🔒 Complete | ⚠️ Limited |
+| **Reliability** | ✅ High | ⚠️ Session-based |
+| **Setup** | 🔧 Once | 🔄 Per Session |
+| **Cost** | 💰 Hardware | 🆓 Free (limits) |
+| **Internet** | ❌ Not Required | ✅ Required |
+| **Remote Access** | 🏠 Local Network | 🌍 Worldwide |
+
+**Recommendation**: Use **Local Ollama** as primary, **Colab** as backup.
+
+---
+
+## 🆘 **Getting Help**
+
+### **Still Having Issues?**
+
+1. **Check Logs**:
+   - Ollama: Look at PowerShell window running `ollama serve`
+   - Colab: Check Colab cell outputs
+   - SKAI-DASH: Check terminal window
+
+2. **Test Each Layer**:
+   - Test Ollama server directly
+   - Test from PowerShell
+   - Test from Python
+   - Test from SKAI-DASH
+
+3. **Common Solutions**:
+   - Restart Ollama server
+   - Restart Colab session
+   - Restart SKAI-DASH application
+   - Check network connectivity
+
+---
+
+**Last Updated**: October 10, 2025  
+**Version**: 2.0  
+**Status**: Production Ready ✅
