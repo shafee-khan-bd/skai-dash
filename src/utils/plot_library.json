@@ -1,9 +1,64 @@
 {
   "plotly": {
+    "metadata": {
+      "version": "2.0",
+      "last_updated": "2025-01-01",
+      "total_plots": 18,
+      "categories": {
+        "Basic": {
+          "description": "Common everyday plots for standard data analysis",
+          "icon": "📊",
+          "plots": ["scatter", "line", "bar", "histogram", "box"],
+          "priority": 1
+        },
+        "Distribution": {
+          "description": "Analyze data distributions, densities, and outliers",
+          "icon": "📈",
+          "plots": ["histogram", "box", "violin", "density_heatmap"],
+          "priority": 2
+        },
+        "Specialized": {
+          "description": "Domain-specific and advanced visualizations",
+          "icon": "🎨",
+          "plots": ["heatmap", "pie", "area", "funnel", "waterfall"],
+          "priority": 3
+        },
+        "3D & Spatial": {
+          "description": "Three-dimensional and spatial visualizations",
+          "icon": "🎲",
+          "plots": ["scatter_3d", "line_3d", "surface"],
+          "priority": 4
+        },
+        "Hierarchical": {
+          "description": "Tree structures and hierarchical data",
+          "icon": "🌳",
+          "plots": ["sunburst", "treemap", "parallel_coordinates", "parallel_categories"],
+          "priority": 5
+        }
+      }
+    },
     "express": {
       "scatter": {
         "description": "Scatter plot for comparing two numeric variables",
         "best_for": ["correlations", "relationships", "trends", "outliers"],
+        "python_function": "plotly.express.scatter",
+        "parameter_mapping": {
+          "x": {"required": true, "types": ["numeric", "categorical"]},
+          "y": {"required": true, "types": ["numeric"]},
+          "color": {"required": false, "types": ["any"]},
+          "size": {"required": false, "types": ["numeric"]},
+          "hover_data": {"required": false, "types": ["list"]},
+          "facet_col": {"required": false, "types": ["categorical"]},
+          "facet_row": {"required": false, "types": ["categorical"]}
+        },
+        "default_selection_rules": {
+          "x": {"priority": ["first_numeric", "first_categorical", "first_column"]},
+          "y": {"priority": ["second_numeric", "first_numeric"]},
+          "color": {"priority": ["first_categorical", "none"]},
+          "size": {"priority": ["none"]},
+          "facet_col": {"priority": ["none"]},
+          "facet_row": {"priority": ["none"]}
+        },
         "data_requirements": {
           "x": "numeric_or_categorical",
           "y": "numeric",
@@ -56,6 +111,21 @@
       "bar": {
         "description": "Bar chart for comparing categorical data",
         "best_for": ["counts", "comparisons", "rankings", "categories"],
+        "python_function": "plotly.express.bar",
+        "parameter_mapping": {
+          "x": {"required": true, "types": ["categorical", "numeric"]},
+          "y": {"required": true, "types": ["numeric"]},
+          "color": {"required": false, "types": ["categorical"]},
+          "facet_col": {"required": false, "types": ["categorical"]},
+          "facet_row": {"required": false, "types": ["categorical"]}
+        },
+        "default_selection_rules": {
+          "x": {"priority": ["first_categorical", "first_column"]},
+          "y": {"priority": ["first_numeric"]},
+          "color": {"priority": ["second_categorical", "none"]},
+          "facet_col": {"priority": ["none"]},
+          "facet_row": {"priority": ["none"]}
+        },
         "data_requirements": {
           "x": "categorical_or_numeric",
           "y": "numeric",
@@ -98,6 +168,21 @@
       "line": {
         "description": "Line chart for showing trends over time or continuous variables",
         "best_for": ["time_series", "trends", "continuous_data", "forecasting"],
+        "python_function": "plotly.express.line",
+        "parameter_mapping": {
+          "x": {"required": true, "types": ["numeric", "datetime", "categorical"]},
+          "y": {"required": true, "types": ["numeric"]},
+          "color": {"required": false, "types": ["categorical"]},
+          "facet_col": {"required": false, "types": ["categorical"]},
+          "facet_row": {"required": false, "types": ["categorical"]}
+        },
+        "default_selection_rules": {
+          "x": {"priority": ["first_datetime", "first_numeric", "first_column"]},
+          "y": {"priority": ["first_numeric"]},
+          "color": {"priority": ["first_categorical", "none"]},
+          "facet_col": {"priority": ["none"]},
+          "facet_row": {"priority": ["none"]}
+        },
         "data_requirements": {
           "x": "numeric_or_datetime",
           "y": "numeric",
@@ -145,6 +230,19 @@
       "histogram": {
         "description": "Histogram for showing distribution of a single numeric variable",
         "best_for": ["distributions", "frequency", "density", "outliers"],
+        "python_function": "plotly.express.histogram",
+        "parameter_mapping": {
+          "x": {"required": true, "types": ["numeric"]},
+          "color": {"required": false, "types": ["categorical"]},
+          "facet_col": {"required": false, "types": ["categorical"]},
+          "facet_row": {"required": false, "types": ["categorical"]}
+        },
+        "default_selection_rules": {
+          "x": {"priority": ["first_numeric"]},
+          "color": {"priority": ["first_categorical", "none"]},
+          "facet_col": {"priority": ["none"]},
+          "facet_row": {"priority": ["none"]}
+        },
         "data_requirements": {
           "x": "numeric",
           "optional": ["color", "facet_col", "facet_row", "marginal"]
@@ -192,6 +290,21 @@
       "box": {
         "description": "Box plot for showing distribution quartiles and outliers",
         "best_for": ["distributions", "quartiles", "outliers", "group_comparisons"],
+        "python_function": "plotly.express.box",
+        "parameter_mapping": {
+          "x": {"required": false, "types": ["categorical"]},
+          "y": {"required": true, "types": ["numeric"]},
+          "color": {"required": false, "types": ["categorical"]},
+          "facet_col": {"required": false, "types": ["categorical"]},
+          "facet_row": {"required": false, "types": ["categorical"]}
+        },
+        "default_selection_rules": {
+          "x": {"priority": ["first_categorical", "none"]},
+          "y": {"priority": ["first_numeric"]},
+          "color": {"priority": ["second_categorical", "none"]},
+          "facet_col": {"priority": ["none"]},
+          "facet_row": {"priority": ["none"]}
+        },
         "data_requirements": {
           "y": "numeric",
           "x": "categorical_optional",
@@ -233,6 +346,21 @@
       "violin": {
         "description": "Violin plot for showing distribution shape and density",
         "best_for": ["distributions", "density", "group_comparisons", "shape_analysis"],
+        "python_function": "plotly.express.violin",
+        "parameter_mapping": {
+          "x": {"required": false, "types": ["categorical"]},
+          "y": {"required": true, "types": ["numeric"]},
+          "color": {"required": false, "types": ["categorical"]},
+          "facet_col": {"required": false, "types": ["categorical"]},
+          "facet_row": {"required": false, "types": ["categorical"]}
+        },
+        "default_selection_rules": {
+          "x": {"priority": ["first_categorical", "none"]},
+          "y": {"priority": ["first_numeric"]},
+          "color": {"priority": ["second_categorical", "none"]},
+          "facet_col": {"priority": ["none"]},
+          "facet_row": {"priority": ["none"]}
+        },
         "data_requirements": {
           "y": "numeric",
           "x": "categorical_optional",
@@ -274,6 +402,21 @@
       "heatmap": {
         "description": "Heatmap for showing correlation or intensity in a matrix format",
         "best_for": ["correlations", "patterns", "intensity", "matrix_data"],
+        "python_function": "plotly.express.density_heatmap",
+        "parameter_mapping": {
+          "x": {"required": true, "types": ["any"]},
+          "y": {"required": true, "types": ["any"]},
+          "z": {"required": false, "types": ["numeric"]},
+          "facet_col": {"required": false, "types": ["categorical"]},
+          "facet_row": {"required": false, "types": ["categorical"]}
+        },
+        "default_selection_rules": {
+          "x": {"priority": ["first_categorical", "first_column"]},
+          "y": {"priority": ["second_categorical", "first_numeric"]},
+          "z": {"priority": ["first_numeric", "none"]},
+          "facet_col": {"priority": ["none"]},
+          "facet_row": {"priority": ["none"]}
+        },
         "data_requirements": {
           "x": "categorical",
           "y": "categorical", 
@@ -312,6 +455,17 @@
       "pie": {
         "description": "Pie chart for showing proportions of categorical data",
         "best_for": ["proportions", "percentages", "categories", "part_to_whole"],
+        "python_function": "plotly.express.pie",
+        "parameter_mapping": {
+          "names": {"required": true, "types": ["categorical"]},
+          "values": {"required": true, "types": ["numeric"]},
+          "color": {"required": false, "types": ["categorical"]}
+        },
+        "default_selection_rules": {
+          "names": {"priority": ["first_categorical"]},
+          "values": {"priority": ["first_numeric"]},
+          "color": {"priority": ["none"]}
+        },
         "data_requirements": {
           "names": "categorical",
           "values": "numeric",
@@ -343,6 +497,21 @@
       "area": {
         "description": "Area chart for showing cumulative data over time",
         "best_for": ["cumulative_data", "time_series", "stacked_data", "proportions"],
+        "python_function": "plotly.express.area",
+        "parameter_mapping": {
+          "x": {"required": true, "types": ["numeric", "datetime"]},
+          "y": {"required": true, "types": ["numeric"]},
+          "color": {"required": false, "types": ["categorical"]},
+          "facet_col": {"required": false, "types": ["categorical"]},
+          "facet_row": {"required": false, "types": ["categorical"]}
+        },
+        "default_selection_rules": {
+          "x": {"priority": ["first_datetime", "first_numeric"]},
+          "y": {"priority": ["first_numeric"]},
+          "color": {"priority": ["first_categorical", "none"]},
+          "facet_col": {"priority": ["none"]},
+          "facet_row": {"priority": ["none"]}
+        },
         "data_requirements": {
           "x": "numeric_or_datetime",
           "y": "numeric",
@@ -379,6 +548,19 @@
       "density_heatmap": {
         "description": "2D density heatmap for showing density of points",
         "best_for": ["density", "clustering", "point_distribution", "overlapping_data"],
+        "python_function": "plotly.express.density_heatmap",
+        "parameter_mapping": {
+          "x": {"required": true, "types": ["numeric"]},
+          "y": {"required": true, "types": ["numeric"]},
+          "facet_col": {"required": false, "types": ["categorical"]},
+          "facet_row": {"required": false, "types": ["categorical"]}
+        },
+        "default_selection_rules": {
+          "x": {"priority": ["first_numeric"]},
+          "y": {"priority": ["second_numeric"]},
+          "facet_col": {"priority": ["none"]},
+          "facet_row": {"priority": ["none"]}
+        },
         "data_requirements": {
           "x": "numeric",
           "y": "numeric",
@@ -416,6 +598,21 @@
       "scatter_3d": {
         "description": "3D scatter plot for comparing three numeric variables",
         "best_for": ["3d_relationships", "spatial_data", "multi_variable_analysis"],
+        "python_function": "plotly.express.scatter_3d",
+        "parameter_mapping": {
+          "x": {"required": true, "types": ["numeric"]},
+          "y": {"required": true, "types": ["numeric"]},
+          "z": {"required": true, "types": ["numeric"]},
+          "color": {"required": false, "types": ["any"]},
+          "size": {"required": false, "types": ["numeric"]}
+        },
+        "default_selection_rules": {
+          "x": {"priority": ["first_numeric"]},
+          "y": {"priority": ["second_numeric"]},
+          "z": {"priority": ["third_numeric", "first_numeric"]},
+          "color": {"priority": ["first_categorical", "none"]},
+          "size": {"priority": ["none"]}
+        },
         "data_requirements": {
           "x": "numeric",
           "y": "numeric",
@@ -453,6 +650,17 @@
       "surface": {
         "description": "3D surface plot for showing relationships between three variables",
         "best_for": ["3d_surfaces", "mathematical_functions", "continuous_data", "topography"],
+        "python_function": "plotly.graph_objects.Surface",
+        "parameter_mapping": {
+          "x": {"required": true, "types": ["numeric"]},
+          "y": {"required": true, "types": ["numeric"]},
+          "z": {"required": true, "types": ["numeric", "array_2d"]}
+        },
+        "default_selection_rules": {
+          "x": {"priority": ["first_numeric"]},
+          "y": {"priority": ["second_numeric"]},
+          "z": {"priority": ["third_numeric"]}
+        },
         "data_requirements": {
           "x": "numeric",
           "y": "numeric",
@@ -474,6 +682,15 @@
       "parallel_coordinates": {
         "description": "Parallel coordinates plot for multivariate data analysis",
         "best_for": ["multivariate_data", "clustering", "pattern_recognition", "high_dimensional"],
+        "python_function": "plotly.express.parallel_coordinates",
+        "parameter_mapping": {
+          "dimensions": {"required": true, "types": ["list_of_numeric"]},
+          "color": {"required": false, "types": ["categorical", "numeric"]}
+        },
+        "default_selection_rules": {
+          "dimensions": {"priority": ["all_numeric_columns"]},
+          "color": {"priority": ["first_categorical", "none"]}
+        },
         "data_requirements": {
           "dimensions": "array_of_columns",
           "optional": ["color", "labels"]
@@ -503,6 +720,15 @@
       "parallel_categories": {
         "description": "Parallel categories plot for categorical multivariate data",
         "best_for": ["categorical_multivariate", "flow_data", "sankey_alternative", "categorical_patterns"],
+        "python_function": "plotly.express.parallel_categories",
+        "parameter_mapping": {
+          "dimensions": {"required": true, "types": ["list_of_categorical"]},
+          "color": {"required": false, "types": ["categorical"]}
+        },
+        "default_selection_rules": {
+          "dimensions": {"priority": ["all_categorical_columns"]},
+          "color": {"priority": ["first_categorical", "none"]}
+        },
         "data_requirements": {
           "dimensions": "array_of_categorical_columns",
           "optional": ["color", "labels"]
@@ -527,6 +753,17 @@
       "sunburst": {
         "description": "Sunburst chart for hierarchical data visualization",
         "best_for": ["hierarchical_data", "tree_structures", "nested_categories", "drill_down"],
+        "python_function": "plotly.express.sunburst",
+        "parameter_mapping": {
+          "path": {"required": true, "types": ["list_of_categorical"]},
+          "values": {"required": false, "types": ["numeric"]},
+          "color": {"required": false, "types": ["numeric"]}
+        },
+        "default_selection_rules": {
+          "path": {"priority": ["all_categorical_columns"]},
+          "values": {"priority": ["first_numeric", "none"]},
+          "color": {"priority": ["none"]}
+        },
         "data_requirements": {
           "path": "array_of_categorical_columns",
           "values": "numeric_optional",
@@ -558,6 +795,17 @@
       "treemap": {
         "description": "Treemap for hierarchical data with proportional rectangles",
         "best_for": ["hierarchical_data", "proportional_data", "nested_categories", "space_efficient"],
+        "python_function": "plotly.express.treemap",
+        "parameter_mapping": {
+          "path": {"required": true, "types": ["list_of_categorical"]},
+          "values": {"required": true, "types": ["numeric"]},
+          "color": {"required": false, "types": ["numeric"]}
+        },
+        "default_selection_rules": {
+          "path": {"priority": ["all_categorical_columns"]},
+          "values": {"priority": ["first_numeric"]},
+          "color": {"priority": ["none"]}
+        },
         "data_requirements": {
           "path": "array_of_categorical_columns",
           "values": "numeric",
@@ -589,6 +837,17 @@
       "funnel": {
         "description": "Funnel chart for showing stages in a process",
         "best_for": ["process_stages", "conversion_rates", "sales_funnels", "workflow"],
+        "python_function": "plotly.express.funnel",
+        "parameter_mapping": {
+          "x": {"required": true, "types": ["numeric"]},
+          "y": {"required": true, "types": ["categorical"]},
+          "color": {"required": false, "types": ["categorical"]}
+        },
+        "default_selection_rules": {
+          "x": {"priority": ["first_numeric"]},
+          "y": {"priority": ["first_categorical"]},
+          "color": {"priority": ["none"]}
+        },
         "data_requirements": {
           "x": "numeric",
           "y": "categorical",
@@ -609,6 +868,17 @@
       "waterfall": {
         "description": "Waterfall chart for showing cumulative effect of sequential values",
         "best_for": ["cumulative_effects", "financial_analysis", "budget_changes", "step_by_step"],
+        "python_function": "plotly.graph_objects.Waterfall",
+        "parameter_mapping": {
+          "x": {"required": true, "types": ["categorical"]},
+          "y": {"required": true, "types": ["numeric"]},
+          "measure": {"required": false, "types": ["list"]}
+        },
+        "default_selection_rules": {
+          "x": {"priority": ["first_categorical"]},
+          "y": {"priority": ["first_numeric"]},
+          "measure": {"priority": ["none"]}
+        },
         "data_requirements": {
           "x": "categorical",
           "y": "numeric",

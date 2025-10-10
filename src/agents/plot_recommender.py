@@ -16,6 +16,7 @@ import hashlib
 
 from core.ai_client import AIClient
 from plot_library_manager import PlotLibraryManager
+from smart_parameter_selector import SmartParameterSelector
 
 
 @dataclass
@@ -46,6 +47,7 @@ class AIPlotRecommender:
     def __init__(self, ai_client: Optional[AIClient] = None):
         self.ai_client = ai_client
         self.plot_manager = PlotLibraryManager()
+        self.param_selector = SmartParameterSelector(self.plot_manager)
         self.recommendation_cache = {}
     
     def get_recommendations(
@@ -80,7 +82,7 @@ class AIPlotRecommender:
         
         # Get AI recommendation if available
         if self.ai_client:
-            recommendations = self._get_ai_recommendations(data_summary, user_context, top_n)
+            recommendations = self._get_ai_recommendations(df, data_summary, user_context, top_n)
         else:
             # Fallback to rule-based recommendations
             recommendations = self._get_rule_based_recommendations(df, domain, top_n)
@@ -136,6 +138,7 @@ class AIPlotRecommender:
     
     def _get_ai_recommendations(
         self, 
+        df: pd.DataFrame,
         data_summary: Dict[str, Any], 
         user_context: str,
         top_n: int
@@ -144,7 +147,17 @@ class AIPlotRecommender:
         try:
             # Get available plot types from library
             available_plots = self.plot_manager.get_available_plots()
-            plot_descriptions = {p['name']: p.get('description', '') for p in available_plots}
+            
+            # Build plot descriptions from JSON
+            plot_descriptions = {}
+            for plot_type in available_plots:
+                config = self.plot_manager.get_plot_config(plot_type)
+                if config:
+                    plot_descriptions[plot_type] = {
+                        "description": config.get("description", ""),
+                        "best_for": config.get("best_for", []),
+                        "parameters": list(config.get("parameter_mapping", {}).keys())
+                    }
             
             # Create concise prompt for AI
             prompt = self._create_recommendation_prompt(data_summary, plot_descriptions, user_context, top_n)
@@ -156,14 +169,14 @@ class AIPlotRecommender:
                 options={"temperature": 0.3, "max_tokens": 400}
             )
             
-            # Parse AI response
-            recommendations = self._parse_ai_response(response, data_summary)
+            # Parse AI response with validation
+            recommendations = self._parse_ai_response(response, data_summary, df)
             
             return recommendations
             
         except Exception as e:
             print(f"[WARNING] AI recommendation failed: {e}, falling back to rules")
-            return self._get_rule_based_recommendations_from_summary(data_summary, top_n)
+            return self._get_rule_based_recommendations_from_summary(data_summary, df, top_n)
     
     def _create_recommendation_prompt(
         self, 
@@ -183,21 +196,31 @@ class AIPlotRecommender:
             else:
                 col_desc.append(f"{col_name}: {col_info['type']}")
         
+        # Build concise plot library info
+        plot_lib_desc = []
+        for plot_type, desc_info in list(plot_descriptions.items())[:15]:  # Limit to 15 to save tokens
+            best_for = ', '.join(desc_info.get('best_for', [])[:3])
+            plot_lib_desc.append(f"  {plot_type}: {best_for}")
+        
         prompt = f"""Data: {data_summary['shape'][0]} rows, {data_summary['shape'][1]} columns
 Domain: {data_summary['domain']}
 Columns: {', '.join(col_desc[:10])}  
 
-Available plots: {', '.join(list(plot_descriptions.keys())[:15])}
+AVAILABLE PLOTS FROM LIBRARY:
+{chr(10).join(plot_lib_desc)}
 
-Recommend top {top_n} plot types. For each, specify:
-1. plot_type (from available plots)
-2. x_axis column
-3. y_axis column  
-4. color_by column (optional)
-5. reasoning (one sentence)
+CRITICAL: Recommend top {top_n} plot types from the above library ONLY.
 
-Format as JSON array:
-[{{"plot_type": "scatter", "x_axis": "col1", "y_axis": "col2", "color_by": "col3", "reasoning": "Shows relationship..."}}]"""
+For each recommendation, provide:
+- plot_type: MUST be from available plots above
+- x_axis: column name from data
+- y_axis: column name from data (if required)
+- color_by: column name (optional)
+- size_by: column name (optional, scatter only)
+- reasoning: one sentence explaining why
+
+RESPOND WITH ONLY JSON ARRAY (no other text):
+[{{"plot_type": "scatter", "x_axis": "col1", "y_axis": "col2", "color_by": "col3", "reasoning": "..."}}]"""
 
         if user_context:
             prompt += f"\nUser context: {user_context}"
@@ -207,9 +230,13 @@ Format as JSON array:
     def _parse_ai_response(
         self, 
         response: str, 
-        data_summary: Dict[str, Any]
+        data_summary: Dict[str, Any],
+        df: pd.DataFrame
     ) -> List[PlotRecommendation]:
-        """Parse AI response into PlotRecommendation objects"""
+        """
+        Parse and validate AI response into PlotRecommendation objects
+        Uses SmartParameterSelector for validation and auto-correction
+        """
         try:
             # Try to extract JSON from response
             response = response.strip()
@@ -227,16 +254,33 @@ Format as JSON array:
             
             recommendations = []
             for i, sug in enumerate(suggestions):
+                plot_type = sug.get('plot_type', 'scatter')
+                
+                # Validate and fill params using SmartParameterSelector
+                ai_suggestion = {
+                    "x": sug.get('x_axis'),
+                    "y": sug.get('y_axis'),
+                    "color": sug.get('color_by'),
+                    "size": sug.get('size_by')
+                }
+                
+                # Get validated parameters
+                validated_params = self.param_selector.get_defaults(
+                    df, 
+                    plot_type, 
+                    ai_suggestion=ai_suggestion
+                )
+                
                 rec = PlotRecommendation(
-                    plot_type=sug.get('plot_type', 'scatter'),
-                    x_axis=sug.get('x_axis'),
-                    y_axis=sug.get('y_axis'),
-                    color_by=sug.get('color_by'),
-                    size_by=sug.get('size_by'),
-                    grouping=sug.get('grouping'),
+                    plot_type=plot_type,
+                    x_axis=validated_params.get('x'),
+                    y_axis=validated_params.get('y'),
+                    color_by=validated_params.get('color'),
+                    size_by=validated_params.get('size'),
+                    grouping=validated_params.get('facet_col'),
                     confidence=0.9 - (i * 0.15),  # Decreasing confidence
                     reasoning=sug.get('reasoning', 'AI suggested visualization'),
-                    plot_options=sug.get('options', {})
+                    plot_options=validated_params
                 )
                 recommendations.append(rec)
             
@@ -245,7 +289,7 @@ Format as JSON array:
         except Exception as e:
             print(f"[WARNING] Could not parse AI response: {e}")
             # Fallback to rule-based
-            return self._get_rule_based_recommendations_from_summary(data_summary, 3)
+            return self._get_rule_based_recommendations_from_summary(data_summary, df, 3)
     
     def _get_rule_based_recommendations(
         self, 
@@ -255,11 +299,12 @@ Format as JSON array:
     ) -> List[PlotRecommendation]:
         """Get recommendations using rule-based logic (no AI)"""
         data_summary = self._create_data_summary(df, domain)
-        return self._get_rule_based_recommendations_from_summary(data_summary, top_n)
+        return self._get_rule_based_recommendations_from_summary(data_summary, df, top_n)
     
     def _get_rule_based_recommendations_from_summary(
         self,
         data_summary: Dict[str, Any],
+        df: pd.DataFrame,
         top_n: int = 3
     ) -> List[PlotRecommendation]:
         """Generate rule-based recommendations from data summary"""

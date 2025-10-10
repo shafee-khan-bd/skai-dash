@@ -39,8 +39,37 @@ class PlotLibraryManager:
             return []
         
         if "express" in self.library[library]:
-            return list(self.library[library]["express"].keys())
+            # Filter out metadata
+            plots = [k for k in self.library[library]["express"].keys() if k != "metadata"]
+            return plots
         return []
+    
+    def get_metadata(self, library: str = "plotly") -> Optional[Dict[str, Any]]:
+        """Get metadata section from library"""
+        return self.library.get(library, {}).get("metadata")
+    
+    def get_categories(self, library: str = "plotly") -> Dict[str, Any]:
+        """Get plot categories from metadata"""
+        metadata = self.get_metadata(library)
+        if metadata:
+            return metadata.get("categories", {})
+        return {}
+    
+    def get_plots_by_category(self, category: str, library: str = "plotly") -> List[str]:
+        """Get list of plots in a specific category"""
+        categories = self.get_categories(library)
+        if category in categories:
+            return categories[category].get("plots", [])
+        return []
+    
+    def get_plot_config(self, plot_type: str, library: str = "plotly") -> Optional[Dict[str, Any]]:
+        """
+        Get full configuration for a plot type (new preferred method)
+        
+        Returns:
+            Complete plot configuration including parameter_mapping, default_selection_rules, etc.
+        """
+        return self.get_plot_info(plot_type, library, "express")
     
     def get_plot_info(self, plot_type: str, library: str = "plotly", 
                      sublibrary: str = "express") -> Optional[Dict[str, Any]]:

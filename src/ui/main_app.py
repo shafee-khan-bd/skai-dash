@@ -7,6 +7,7 @@ import streamlit as st
 import sys
 import os
 import pandas as pd
+from datetime import datetime
 from typing import Dict, Any, Optional
 
 # Add src to path for imports
@@ -29,6 +30,9 @@ from core.version_control import VersionControl, CollaborationManager
 from core.cloud_deployment import CloudDeployment
 from utils.config import Config
 from utils.context_manager import ContextManager
+from utils.plot_library_manager import PlotLibraryManager
+from utils.smart_parameter_selector import SmartParameterSelector
+from utils.dynamic_plot_renderer import DynamicPlotRenderer
 
 
 class SKAIDashApp:
@@ -47,6 +51,11 @@ class SKAIDashApp:
             st.warning(f"AI client unavailable: {e}. Running in offline mode.")
             self.ai_client = None
             self.data_analyzer = LibraryFirstDataAnalyzer(None)
+        
+        # Initialize plot library components (JSON-driven)
+        self.plot_library_manager = PlotLibraryManager()
+        self.param_selector = SmartParameterSelector(self.plot_library_manager)
+        self.plot_renderer = DynamicPlotRenderer(self.plot_library_manager)
         
         self.chatbot = ChatbotSidebar(self.data_analyzer)
         self.viz_engine = VisualizationEngine()
@@ -310,62 +319,33 @@ class SKAIDashApp:
                 else:
                     size_by = None
         
-        # Create plot
+        # Create plot using Dynamic Plot Renderer
         try:
             plot_type = recommendation.plot_type
             
-            if plot_type == "scatter":
-                fig = px.scatter(
-                    df, 
-                    x=x_axis, 
-                    y=y_axis,
-                    color=color_by,
-                    size=size_by,
-                    title=f"{y_axis} vs {x_axis}"
-                )
-            elif plot_type == "line":
-                fig = px.line(
-                    df,
-                    x=x_axis,
-                    y=y_axis,
-                    color=color_by,
-                    title=f"{y_axis} over {x_axis}"
-                )
-            elif plot_type == "bar":
-                fig = px.bar(
-                    df,
-                    x=x_axis,
-                    y=y_axis,
-                    color=color_by,
-                    title=f"{y_axis} by {x_axis}"
-                )
-            elif plot_type == "box":
-                fig = px.box(
-                    df,
-                    x=x_axis if x_axis in categorical_cols else None,
-                    y=y_axis,
-                    color=color_by,
-                    title=f"Distribution of {y_axis}"
-                )
-            elif plot_type == "histogram":
-                fig = px.histogram(
-                    df,
-                    x=x_axis,
-                    color=color_by,
-                    title=f"Distribution of {x_axis}"
-                )
-            else:
-                # Fallback to scatter
-                if x_axis and y_axis:
-                    fig = px.scatter(df, x=x_axis, y=y_axis, color=color_by,
-                                   title=f"{plot_type.title()} Plot")
-                else:
-                    fig = go.Figure()
-                    fig.add_annotation(text="Cannot create plot with current parameters",
-                                     xref="paper", yref="paper", x=0.5, y=0.5, showarrow=False)
+            # Build parameters for renderer
+            params = {
+                "x": x_axis,
+                "y": y_axis,
+                "color": color_by
+            }
+            
+            if plot_type == "scatter" and size_by:
+                params["size"] = size_by
+            
+            # Create plot dynamically
+            fig, error = self.plot_renderer.create_plot(
+                plot_type=plot_type,
+                df=df,
+                params=params
+            )
+            
+            if error:
+                st.warning(f"Plot rendering issue: {error}")
             
             # Display plot
-            st.plotly_chart(fig, use_container_width=True, key=f"ai_plot_{recommendation.plot_type}")
+            if fig:
+                st.plotly_chart(fig, use_container_width=True, key=f"ai_plot_{recommendation.plot_type}")
             
             # Show plot info
             with st.expander("ℹ️ Plot Details"):
@@ -392,31 +372,33 @@ class SKAIDashApp:
             st.info("📤 Upload a file to start creating plots")
             return
         
-        # Get plot library
-        from utils.plot_library_manager import PlotLibraryManager
-        plot_manager = PlotLibraryManager()
-        available_plots = plot_manager.get_available_plots()  # Returns List[str]
+        # Get plot categories from JSON library
+        plot_categories_metadata = self.plot_library_manager.get_categories()
         
-        # Organize plots by category
-        plot_categories = {
-            "Basic": ["scatter", "line", "bar", "histogram", "box"],
-            "Distribution": ["violin", "box", "histogram"],
-            "Categorical": ["bar", "box", "violin"],
-        }
+        # Build category list with icons and sorted by priority
+        categories_sorted = sorted(
+            plot_categories_metadata.items(),
+            key=lambda x: x[1].get("priority", 999)
+        )
+        
+        category_names = [f"{meta['icon']} {cat_name}" for cat_name, meta in categories_sorted]
         
         # Category selector
-        category = st.selectbox(
+        selected_category_display = st.selectbox(
             "Plot Category",
-            options=list(plot_categories.keys()),
+            options=category_names,
             key="manual_category"
         )
         
-        # Show plots in selected category
-        st.markdown(f"**{category} Plots:**")
+        # Extract actual category name (without icon)
+        selected_category = selected_category_display.split(" ", 1)[1]
         
-        # Get plots in category that are available
-        category_plots = plot_categories.get(category, [])
-        valid_plots = [p for p in category_plots if p in available_plots]
+        # Show category description
+        category_meta = plot_categories_metadata[selected_category]
+        st.caption(category_meta["description"])
+        
+        # Get plots in selected category
+        valid_plots = self.plot_library_manager.get_plots_by_category(selected_category)
         
         # Display in grid
         cols = st.columns(3)
@@ -482,37 +464,30 @@ class SKAIDashApp:
         # Create plot button
         if st.button("🎨 Create Plot", use_container_width=True, type="primary"):
             try:
-                # Create plot based on selections
-                if plot_type == "scatter":
-                    fig = px.scatter(df, x=x_axis, y=y_axis, color=color_by, size=size_by,
-                                   title=f"{y_axis} vs {x_axis}")
-                elif plot_type == "line":
-                    fig = px.line(df, x=x_axis, y=y_axis, color=color_by,
-                                title=f"{y_axis} over {x_axis}")
-                elif plot_type == "bar":
-                    fig = px.bar(df, x=x_axis, y=y_axis, color=color_by,
-                               title=f"{y_axis} by {x_axis}")
-                elif plot_type == "histogram":
-                    fig = px.histogram(df, x=x_axis, color=color_by,
-                                     title=f"Distribution of {x_axis}")
-                elif plot_type == "box":
-                    fig = px.box(df, x=x_axis if x_axis in categorical_cols else None, y=y_axis, color=color_by,
-                               title=f"Distribution of {y_axis}")
-                elif plot_type == "violin":
-                    fig = px.violin(df, x=x_axis if x_axis in categorical_cols else None, y=y_axis, color=color_by,
-                                  title=f"Violin Plot of {y_axis}")
-                else:
-                    # Fallback
-                    if y_axis:
-                        fig = px.scatter(df, x=x_axis, y=y_axis, color=color_by,
-                                       title=f"{plot_type.title()} Plot")
-                    else:
-                        fig = px.histogram(df, x=x_axis, color=color_by,
-                                         title=f"{plot_type.title()} Plot")
+                # Build parameters for dynamic renderer
+                params = {
+                    "x": x_axis,
+                    "y": y_axis,
+                    "color": color_by
+                }
                 
-                # Display plot
-                st.plotly_chart(fig, use_container_width=True, key=f"manual_plot_{plot_type}")
-                st.success(f"✅ {plot_type.title()} plot created!")
+                if plot_type == "scatter" and size_by:
+                    params["size"] = size_by
+                
+                # Create plot using Dynamic Plot Renderer
+                fig, error = self.plot_renderer.create_plot(
+                    plot_type=plot_type,
+                    df=df,
+                    params=params
+                )
+                
+                if error:
+                    st.error(f"Error creating plot: {error}")
+                    print(f"[ERROR] Manual plot creation failed: {error}")
+                elif fig:
+                    # Display plot
+                    st.plotly_chart(fig, use_container_width=True, key=f"manual_plot_{plot_type}")
+                    st.success(f"✅ {plot_type.title()} plot created!")
                 
             except Exception as e:
                 st.error(f"Error creating plot: {e}")
