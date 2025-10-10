@@ -210,7 +210,7 @@ class SKAIDashLauncher:
         try:
             python_exe, _ = self.get_venv_executables()
             result = subprocess.run(
-                [str(python_exe), "test_connection.py"],
+                [str(python_exe), "scripts/test_connection.py"],
                 capture_output=True, text=True, timeout=30,
                 cwd=self.project_root
             )

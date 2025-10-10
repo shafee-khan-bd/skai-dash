@@ -221,14 +221,27 @@ class SKAIDashApp:
             if st.session_state.current_analysis:
                 domain = st.session_state.current_analysis.get('data_classification', {}).get('detected_domain')
             
-            recommendations = self.plot_recommender.get_recommendations(
-                st.session_state.current_data,
-                domain=domain,
-                top_n=3
-            )
-            
-            st.session_state.ai_recommendations = recommendations
-            print(f"[INFO] Generated {len(recommendations)} AI recommendations")
+            try:
+                recommendations = self.plot_recommender.get_recommendations(
+                    st.session_state.current_data,
+                    domain=domain,
+                    top_n=3
+                )
+                
+                if recommendations:
+                    st.session_state.ai_recommendations = recommendations
+                    print(f"[SUCCESS] Generated {len(recommendations)} AI recommendations")
+                    for i, rec in enumerate(recommendations, 1):
+                        print(f"  {i}. {rec.plot_type}: x={rec.x_axis}, y={rec.y_axis}, color={rec.color_by}")
+                else:
+                    print(f"[WARNING] No recommendations returned from plot_recommender")
+                    st.session_state.ai_recommendations = None
+                    
+            except Exception as e:
+                print(f"[ERROR] Failed to get recommendations: {type(e).__name__}: {e}")
+                import traceback
+                traceback.print_exc()
+                st.session_state.ai_recommendations = None
     
     def _update_recommendations_for_filtered_data(self):
         """Update recommendations when data is filtered"""

@@ -82,8 +82,16 @@ class AIPlotRecommender:
         
         # Get AI recommendation if available
         if self.ai_client:
-            recommendations = self._get_ai_recommendations(df, data_summary, user_context, top_n)
+            print(f"[INFO] AI client available, getting AI recommendations...")
+            try:
+                recommendations = self._get_ai_recommendations(df, data_summary, user_context, top_n)
+                print(f"[INFO] Got {len(recommendations)} AI recommendations")
+            except Exception as e:
+                print(f"[ERROR] AI recommendations failed: {e}")
+                print(f"[INFO] Falling back to rule-based recommendations")
+                recommendations = self._get_rule_based_recommendations(df, domain, top_n)
         else:
+            print(f"[WARNING] AI client not available, using rule-based recommendations")
             # Fallback to rule-based recommendations
             recommendations = self._get_rule_based_recommendations(df, domain, top_n)
         
@@ -145,8 +153,11 @@ class AIPlotRecommender:
     ) -> List[PlotRecommendation]:
         """Get recommendations from AI"""
         try:
+            print(f"[DEBUG] Getting AI recommendations for {df.shape[0]} rows x {df.shape[1]} cols")
+            
             # Get available plot types from library
             available_plots = self.plot_manager.get_available_plots()
+            print(f"[DEBUG] Available plots from library: {len(available_plots)} plots")
             
             # Build plot descriptions from JSON
             plot_descriptions = {}
@@ -159,23 +170,33 @@ class AIPlotRecommender:
                         "parameters": list(config.get("parameter_mapping", {}).keys())
                     }
             
+            print(f"[DEBUG] Built descriptions for {len(plot_descriptions)} plots")
+            
             # Create concise prompt for AI
             prompt = self._create_recommendation_prompt(data_summary, plot_descriptions, user_context, top_n)
+            print(f"[DEBUG] Prompt created, length: {len(prompt)} chars")
             
             # Call AI with minimal context
+            print(f"[DEBUG] Calling AI client...")
             response = self.ai_client.generate_response(
                 prompt,
                 context="You are a data visualization expert. Provide concise plot recommendations.",
                 options={"temperature": 0.3, "max_tokens": 400}
             )
+            print(f"[DEBUG] AI response received, length: {len(response)} chars")
             
             # Parse AI response with validation
+            print(f"[DEBUG] Parsing AI response...")
             recommendations = self._parse_ai_response(response, data_summary, df)
+            print(f"[DEBUG] Parsed {len(recommendations)} recommendations")
             
             return recommendations
             
         except Exception as e:
-            print(f"[WARNING] AI recommendation failed: {e}, falling back to rules")
+            print(f"[ERROR] AI recommendation failed with exception: {type(e).__name__}: {e}")
+            import traceback
+            traceback.print_exc()
+            print(f"[INFO] Falling back to rule-based recommendations")
             return self._get_rule_based_recommendations_from_summary(data_summary, df, top_n)
     
     def _create_recommendation_prompt(
