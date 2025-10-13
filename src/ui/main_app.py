@@ -80,7 +80,7 @@ class SKAIDashApp:
             menu_items={
                 'Get Help': 'https://github.com/your-repo/skai-dash',
                 'Report a bug': 'https://github.com/your-repo/skai-dash/issues',
-                'About': "SKAI-DASH: AI-Powered Data Visualization Tool for Optical Engineering"
+                'About': "SKAI-DASH: AI-Powered Visualization Tool for Engineering Data"
             }
         )
     
@@ -117,7 +117,7 @@ class SKAIDashApp:
                     padding: 2rem; border-radius: 1rem; margin-bottom: 2rem; text-align: center;">
             <h1 style="color: white; margin: 0; font-size: 3rem;">📊 SKAI-DASH</h1>
             <p style="color: white; margin: 0.5rem 0 0 0; font-size: 1.2rem;">
-                AI-Powered Data Visualization Tool for Optical Engineering
+                AI-Powered Visualization Tool for Engineering data
             </p>
         </div>
         """, unsafe_allow_html=True)
@@ -136,12 +136,13 @@ class SKAIDashApp:
     
     def render_visualization_area(self):
         """Render the main visualization area with tabs"""
-        st.markdown("### 📊 Visualization Dashboard")
-        
         # Check if data is loaded
         if st.session_state.current_data is None:
             self.render_welcome_screen()
             return
+        
+        # Show header only when data is loaded
+        st.markdown("### 📊 Visualization Dashboard")
         
         # Create tabs for AI Recommended and Manual Selection
         tab1, tab2 = st.tabs(["🤖 AI Recommended", "📚 Plot Library"])
@@ -649,11 +650,12 @@ class SKAIDashApp:
     
     def render_data_preview_area(self):
         """Render data preview with dynamic filters"""
-        st.markdown("### 📊 Data Preview")
-        
+        # Check if data is loaded first
         if st.session_state.current_data is None:
-            st.info("👆 Upload a data file to see preview")
             return
+        
+        # Show header only when data is loaded
+        st.markdown("### 📊 Data Preview")
         
         # Show filtered data info
         df = st.session_state.current_data
@@ -738,36 +740,37 @@ class SKAIDashApp:
     def render_welcome_screen(self):
         """Render welcome screen when no data is loaded"""
         st.markdown("""
-        ## 🚀 Welcome to SKAI-DASH!
+        <div style="text-align: center; padding: 2rem 0;">
+            <h1>🎯 SKAI-DASH</h1>
+            <p style="font-size: 1.2rem; color: #666;">AI-Powered Data Visualization</p>
+        </div>
+        """, unsafe_allow_html=True)
         
-        **SKAI-DASH** is your AI-powered data visualization companion for optical engineering.
+        col1, col2, col3 = st.columns([1, 2, 1])
         
-        ### 🎯 What you can do:
-        - 📁 **Upload CSV/Excel files** with your optical engineering data
-        - 🤖 **Get AI-powered insights** and visualization suggestions
-        - 📊 **Create interactive dashboards** with professional templates
-        - 🔍 **Explore your data** with intelligent filtering and controls
-        
-        ### 📊 Supported Data Types:
-        - **Spectrum Analyzer Data** - Frequency domain analysis
-        - **Oscilloscope Data** - Time domain signal analysis  
-        - **Optical Measurements** - Device characterization
-        - **Electrical Circuits** - RF circuit measurements
-        - **Test Results** - Quality control data
-        - **Engineering Metrics** - Production and business data
-        
-        ### 🚀 Getting Started:
-        1. Use the **chatbot in the sidebar** to upload your data
-        2. Ask for visualization suggestions
-        3. Explore your data with interactive dashboards
-        
-        **Ready to start?** Check out the chatbot in the sidebar! 👉
-        """)
-        
-        # Show example data options
-        st.markdown("#### 📚 Example Data")
-        if st.button("Load Example Data (Optical Measurements)"):
-            self.load_example_data()
+        with col2:
+            st.markdown("""
+            ### 🚀 Getting Started
+            
+            1. **Upload** your CSV or Excel file
+            2. **Explore** AI-recommended visualizations
+            3. **Apply Smart Filter** for focused insights
+            4. **Customize** plots and filters as needed
+            
+            ---
+            
+            #### 💡 Quick Tips
+            - Multiple Excel sheets? Select from dropdown
+            - Try "Apply Smart Filter" for instant insights
+            - All filters are adjustable in Data Preview
+            
+            **Ready?** Upload your data using the sidebar! 👈
+            """)
+            
+            # Show example data option
+            st.markdown("")
+            if st.button("📚 Load Example Dataset", use_container_width=True):
+                self.load_example_data()
     
     def load_example_data(self):
         """Load example data for demonstration"""

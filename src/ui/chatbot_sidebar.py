@@ -44,7 +44,7 @@ class ChatbotSidebar:
         <div style="background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); 
                     padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem; text-align: center;">
             <h3 style="color: white; margin: 0;">🎯 SKAI-DASH</h3>
-            <p style="color: white; margin: 0.5rem 0 0 0; font-size: 0.9rem;">
+            <p style="color: white; margin: 0.5rem 0 0 0; font-size: 0.85rem; opacity: 0.9;">
                 AI-Powered Data Visualization
             </p>
         </div>
@@ -57,8 +57,14 @@ class ChatbotSidebar:
         uploaded_file = st.file_uploader(
             "Choose a CSV or Excel file",
             type=['csv', 'xlsx', 'xls'],
-            help="Upload your data for analysis and visualization"
+            help="Upload your data for analysis and visualization",
+            key="file_uploader"
         )
+        
+        # Clear session state if file is removed
+        if uploaded_file is None and st.session_state.get('current_data') is not None:
+            self._clear_all_session_state()
+            st.rerun()
         
         if uploaded_file is not None:
             self.handle_file_upload(uploaded_file)
@@ -74,7 +80,21 @@ class ChatbotSidebar:
             if uploaded_file.name.endswith('.csv'):
                 df = pd.read_csv(uploaded_file)
             elif uploaded_file.name.endswith(('.xlsx', '.xls')):
-                df = pd.read_excel(uploaded_file)
+                # For Excel files, show sheet selector
+                excel_file = pd.ExcelFile(uploaded_file)
+                sheet_names = excel_file.sheet_names
+                
+                if len(sheet_names) > 1:
+                    selected_sheet = st.selectbox(
+                        "Select sheet",
+                        options=sheet_names,
+                        key=f"sheet_selector_{uploaded_file.name}"
+                    )
+                    df = pd.read_excel(uploaded_file, sheet_name=selected_sheet)
+                    st.session_state.current_sheet = selected_sheet
+                else:
+                    df = pd.read_excel(uploaded_file, sheet_name=sheet_names[0])
+                    st.session_state.current_sheet = sheet_names[0]
             else:
                 st.error("Unsupported file format. Please upload CSV or Excel files.")
                 return
@@ -144,6 +164,26 @@ class ChatbotSidebar:
                         st.markdown(insights)
                     else:
                         st.info("No additional insights available")
+    
+    def _clear_all_session_state(self):
+        """Clear all session state when file is removed"""
+        keys_to_clear = [
+            'current_data', 'current_analysis', 'current_filename',
+            'filtered_data', 'last_uploaded_filename', 'current_sheet',
+            'filter_checkbox_main', 'filter_cols_main'
+        ]
+        
+        # Clear specific keys
+        for key in keys_to_clear:
+            if key in st.session_state:
+                del st.session_state[key]
+        
+        # Clear all smart plot states
+        for key in list(st.session_state.keys()):
+            if any(prefix in key for prefix in ['smart_plot_', 'smart_filters_', 'smart_params_', 'smart_filtered_df_']):
+                del st.session_state[key]
+        
+        print("[INFO] Session state cleared - file removed")
     
     def _get_deep_ai_insights(self):
         """Get deep AI insights (heavy AI usage ~500-1000 tokens)"""

@@ -94,20 +94,24 @@ class SKAIDashLauncher:
                 import_name = package if package != "yaml" else "yaml"
                 result = subprocess.run(
                     [str(python_exe), "-c", f"import {import_name}"],
-                    capture_output=True, text=True, timeout=5
+                    capture_output=True, text=True, timeout=10
                 )
                 if result.returncode == 0:
                     print(f"[OK] {package}")
                 else:
                     print(f"[MISSING] {package}")
                     missing_packages.append(package)
+            except subprocess.TimeoutExpired:
+                # Import check timed out - package might be installed but slow to import
+                # This is common for streamlit and pandas on first run
+                print(f"[SKIP] {package} (import check timed out - may be available)")
             except Exception as e:
                 print(f"[ERROR] Could not check {package}: {e}")
                 missing_packages.append(package)
         
         # Install missing packages
         if missing_packages:
-            print(f"\nInstalling missing packages...")
+            print(f"\nInstalling missing packages: {', '.join(missing_packages)}")
             requirements_file = self.project_root / "requirements.txt"
             
             if requirements_file.exists():
@@ -119,17 +123,20 @@ class SKAIDashLauncher:
                     )
                     print("[OK] Dependencies installed successfully")
                 except subprocess.CalledProcessError as e:
-                    print(f"[ERROR] Failed to install dependencies: {e}")
-                    return False
+                    print(f"[WARNING] Failed to install dependencies: {e}")
+                    print("[INFO] Will attempt to run anyway...")
                 except subprocess.TimeoutExpired:
-                    print("[ERROR] Installation timed out")
-                    return False
+                    print("[WARNING] Installation timed out")
+                    print("[INFO] Will attempt to run anyway...")
             else:
-                print(f"[ERROR] requirements.txt not found at: {requirements_file}")
-                return False
+                print(f"[WARNING] requirements.txt not found at: {requirements_file}")
+                print("[INFO] Will attempt to run anyway...")
         else:
             print("[OK] All dependencies are available")
         
+        # Always return True to allow the app to try running
+        # If packages are truly missing, Streamlit will show a clear error
+        print("[INFO] Dependency check complete")
         return True
     
     def free_port(self, port=8501):
