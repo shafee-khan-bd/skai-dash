@@ -1,0 +1,42 @@
+{
+  "session_id": "8c7b4ada4bf6",
+  "user_id": "optical_engineer",
+  "session_type": "optical_analysis",
+  "start_time": "2025-09-29T23:13:32.673124",
+  "last_activity": "2025-09-29T23:13:32.678530",
+  "data_files": [
+    {
+      "file_path": "spectrum_analyzer_test.csv",
+      "upload_time": "2025-09-29T23:13:32.678515",
+      "file_info": {
+        "filename": "spectrum_analyzer_test.csv",
+        "shape": [
+          1000,
+          11
+        ],
+        "columns": [
+          "frequency_hz",
+          "frequency_ghz",
+          "power_dbm",
+          "noise_floor_dbm",
+          "snr_db",
+          "phase_noise_dbc_hz",
+          "harmonic_2_dbm",
+          "harmonic_3_dbm",
+          "harmonic_5_dbm",
+          "measurement_time",
+          "instrument_settings"
+        ],
+        "domain": "spectrum_analyzer"
+      },
+      "analysis_count": 0,
+      "visualization_count": 0
+    }
+  ],
+  "analyses": [],
+  "visualizations": [],
+  "dashboards": [],
+  "chat_history": [],
+  "user_actions": [],
+  "preferences_learned": []
+}

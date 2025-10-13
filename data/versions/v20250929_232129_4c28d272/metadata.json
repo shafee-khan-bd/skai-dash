@@ -1,0 +1,11 @@
+{
+  "version_id": "v20250929_232129_4c28d272",
+  "created_at": "2025-09-29T23:21:29.065183",
+  "user_id": "integration_user",
+  "description": "Integration test version",
+  "metadata": {
+    "test": "integration"
+  },
+  "code_hash": "8b5be641cd34ab1b35f2be221d5d0649dfcf3699e321cedfd50f1faf806e7464",
+  "code_size": 113
+}

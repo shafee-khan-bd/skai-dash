@@ -1,0 +1,43 @@
+[
+  {
+    "timestamp": "2025-09-29T23:10:02.555973",
+    "session_id": "test_session",
+    "context_data": {
+      "data_info": {
+        "filename": "optical_data.csv",
+        "shape": [
+          500,
+          8
+        ],
+        "columns": [
+          "frequency",
+          "amplitude",
+          "phase",
+          "wavelength",
+          "power",
+          "snr",
+          "temperature",
+          "humidity"
+        ],
+        "domain": "optical_measurements"
+      },
+      "analysis_results": {
+        "domain": "optical_measurements",
+        "quality_score": 0.92,
+        "patterns": [
+          "temperature_correlation",
+          "wavelength_dependency"
+        ],
+        "recommended_visualizations": [
+          "scatter_plot",
+          "heatmap"
+        ],
+        "insights": "Strong correlation between wavelength and power output"
+      },
+      "user_preferences": {
+        "preferred_plot_type": "scatter_plot",
+        "preferred_colors": "viridis"
+      }
+    }
+  }
+]

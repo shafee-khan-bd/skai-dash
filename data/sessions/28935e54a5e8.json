@@ -1,0 +1,54 @@
+{
+  "session_id": "28935e54a5e8",
+  "user_id": "test_user",
+  "session_type": "analysis",
+  "start_time": "2025-09-29T23:09:08.071806",
+  "last_activity": "2025-09-29T23:09:08.081145",
+  "data_files": [
+    {
+      "file_path": "test_data.csv",
+      "upload_time": "2025-09-29T23:09:08.076813",
+      "file_info": {
+        "filename": "test_data.csv",
+        "shape": [
+          100,
+          5
+        ],
+        "columns": [
+          "frequency",
+          "amplitude",
+          "phase",
+          "wavelength",
+          "power"
+        ],
+        "domain": "spectrum_analyzer"
+      },
+      "analysis_count": 0,
+      "visualization_count": 0
+    }
+  ],
+  "analyses": [
+    {
+      "timestamp": "2025-09-29T23:09:08.081112",
+      "analysis_data": {
+        "domain": "spectrum_analyzer",
+        "quality_score": 0.85,
+        "patterns": [
+          "frequency_domain",
+          "amplitude_modulation"
+        ],
+        "recommended_visualizations": [
+          "line_plot",
+          "scatter_plot"
+        ]
+      },
+      "user_feedback": null,
+      "effectiveness_score": null
+    }
+  ],
+  "visualizations": [],
+  "dashboards": [],
+  "chat_history": [],
+  "user_actions": [],
+  "preferences_learned": []
+}

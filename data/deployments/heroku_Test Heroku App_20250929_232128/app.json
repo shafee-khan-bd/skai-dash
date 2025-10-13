@@ -1,0 +1,23 @@
+{
+  "name": "Test Heroku App",
+  "description": "SKAI-DASH application: Test Heroku App",
+  "repository": "",
+  "logo": "",
+  "keywords": [
+    "streamlit",
+    "data-visualization",
+    "ai"
+  ],
+  "success_url": "/",
+  "buildpacks": [
+    {
+      "url": "heroku/python"
+    }
+  ],
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "basic"
+    }
+  }
+}

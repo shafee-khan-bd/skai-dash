@@ -1,0 +1,16 @@
+{
+  "deployment_id": "docker_Test Docker App_20250929_232128",
+  "app_name": "Test Docker App",
+  "deployment_type": "Docker Container",
+  "created_at": "2025-09-29T23:21:28.975756",
+  "metadata": {
+    "app_name": "Test App",
+    "version": "1.0.0",
+    "description": "Test application for cloud deployment"
+  },
+  "files": [
+    "Dockerfile",
+    "requirements.txt",
+    "docker-compose.yml"
+  ]
+}

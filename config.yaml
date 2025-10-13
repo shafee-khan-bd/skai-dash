@@ -1,0 +1,55 @@
+agents:
+  context_window: 4000
+  response_max_tokens: 500
+  temperature: 0.7
+ai_models:
+  active: primary
+  default_options:
+    max_tokens: 500
+    stream: false
+    temperature: 0.7
+  fallback:
+    api_path: /api/generate
+    max_retries: 2
+    model: mistral:7b-instruct
+    timeout: 30
+    type: ollama
+    url: http://localhost:11434
+  primary:
+    api_path: /api/generate
+    max_retries: 3
+    model: hf.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF:Q4_K_M
+    timeout: 120
+    type: ollama
+    url: http://10.1.12.94:11434
+  temporary:
+    api_key: no-key
+    api_path: /v1/chat/completions
+    max_retries: 3
+    model: local-mistral
+    timeout: 60
+    type: openai_compatible
+    url: https://fishing-resistant-with-cheap.trycloudflare.com
+app:
+  debug: false
+  subtitle: AI-Powered Data Visualization
+  theme: light
+  title: SKAI-DASH
+data:
+  chunk_size: 10000
+  max_file_size_mb: 100
+  supported_formats:
+  - csv
+  - xlsx
+  - xls
+  synthetic_path: ./data/synthetic/
+  upload_path: ./data/user_uploads/
+session:
+  max_history: 50
+  persist_context: true
+  summary_length: 200
+visualization:
+  default_library: plotly
+  plot_height: 500
+  plot_width: 800
+  show_code: false

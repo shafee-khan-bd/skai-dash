@@ -1,0 +1,777 @@
+{
+  "plotly": {
+    "express": {
+      "scatter": {
+        "description": "Scatter plot for comparing two numeric variables",
+        "best_for": ["correlations", "relationships", "trends", "outliers"],
+        "data_requirements": {
+          "x": "numeric_or_categorical",
+          "y": "numeric",
+          "optional": ["color", "size", "hover_data", "facet_col", "facet_row"]
+        },
+        "common_options": {
+          "color": {
+            "type": "column_name",
+            "description": "Color points by a categorical or numeric variable",
+            "default": null
+          },
+          "size": {
+            "type": "column_name", 
+            "description": "Size points by a numeric variable",
+            "default": null
+          },
+          "hover_data": {
+            "type": "array",
+            "description": "Additional columns to show on hover",
+            "default": []
+          },
+          "facet_col": {
+            "type": "column_name",
+            "description": "Create subplots by categorical variable",
+            "default": null
+          },
+          "facet_row": {
+            "type": "column_name", 
+            "description": "Create subplots by categorical variable (rows)",
+            "default": null
+          },
+          "opacity": {
+            "type": "float",
+            "range": [0, 1],
+            "default": 1.0
+          },
+          "symbol": {
+            "type": "column_name",
+            "description": "Different symbols for different groups",
+            "default": null
+          }
+        },
+        "styling_options": {
+          "color_discrete_sequence": "list_of_colors",
+          "color_continuous_scale": "colorscale_name",
+          "size_max": "number",
+          "template": "plotly_theme"
+        }
+      },
+      "bar": {
+        "description": "Bar chart for comparing categorical data",
+        "best_for": ["counts", "comparisons", "rankings", "categories"],
+        "data_requirements": {
+          "x": "categorical_or_numeric",
+          "y": "numeric",
+          "optional": ["color", "hover_data", "facet_col", "facet_row"]
+        },
+        "common_options": {
+          "color": {
+            "type": "column_name",
+            "description": "Color bars by a categorical variable",
+            "default": null
+          },
+          "hover_data": {
+            "type": "array",
+            "description": "Additional columns to show on hover",
+            "default": []
+          },
+          "facet_col": {
+            "type": "column_name",
+            "description": "Create subplots by categorical variable",
+            "default": null
+          },
+          "facet_row": {
+            "type": "column_name",
+            "description": "Create subplots by categorical variable (rows)",
+            "default": null
+          },
+          "orientation": {
+            "type": "string",
+            "options": ["v", "h"],
+            "description": "Vertical or horizontal bars",
+            "default": "v"
+          }
+        },
+        "styling_options": {
+          "color_discrete_sequence": "list_of_colors",
+          "template": "plotly_theme",
+          "text_auto": "boolean"
+        }
+      },
+      "line": {
+        "description": "Line chart for showing trends over time or continuous variables",
+        "best_for": ["time_series", "trends", "continuous_data", "forecasting"],
+        "data_requirements": {
+          "x": "numeric_or_datetime",
+          "y": "numeric",
+          "optional": ["color", "hover_data", "facet_col", "facet_row"]
+        },
+        "common_options": {
+          "color": {
+            "type": "column_name",
+            "description": "Color lines by a categorical variable",
+            "default": null
+          },
+          "hover_data": {
+            "type": "array",
+            "description": "Additional columns to show on hover",
+            "default": []
+          },
+          "facet_col": {
+            "type": "column_name",
+            "description": "Create subplots by categorical variable",
+            "default": null
+          },
+          "facet_row": {
+            "type": "column_name",
+            "description": "Create subplots by categorical variable (rows)",
+            "default": null
+          },
+          "markers": {
+            "type": "boolean",
+            "description": "Show markers on line points",
+            "default": false
+          },
+          "line_shape": {
+            "type": "string",
+            "options": ["linear", "spline", "hv", "vh", "hvh", "vhv"],
+            "description": "Line shape between points",
+            "default": "linear"
+          }
+        },
+        "styling_options": {
+          "color_discrete_sequence": "list_of_colors",
+          "template": "plotly_theme",
+          "line_dash": "array_of_dash_styles"
+        }
+      },
+      "histogram": {
+        "description": "Histogram for showing distribution of a single numeric variable",
+        "best_for": ["distributions", "frequency", "density", "outliers"],
+        "data_requirements": {
+          "x": "numeric",
+          "optional": ["color", "facet_col", "facet_row", "marginal"]
+        },
+        "common_options": {
+          "color": {
+            "type": "column_name",
+            "description": "Color histogram bars by a categorical variable",
+            "default": null
+          },
+          "facet_col": {
+            "type": "column_name",
+            "description": "Create subplots by categorical variable",
+            "default": null
+          },
+          "facet_row": {
+            "type": "column_name",
+            "description": "Create subplots by categorical variable (rows)",
+            "default": null
+          },
+          "marginal": {
+            "type": "string",
+            "options": ["rug", "box", "violin", "histogram"],
+            "description": "Marginal plot type",
+            "default": null
+          },
+          "nbins": {
+            "type": "integer",
+            "description": "Number of bins",
+            "default": "auto"
+          },
+          "barmode": {
+            "type": "string",
+            "options": ["stack", "group", "overlay", "relative"],
+            "description": "Bar mode for multiple series",
+            "default": "stack"
+          }
+        },
+        "styling_options": {
+          "color_discrete_sequence": "list_of_colors",
+          "template": "plotly_theme",
+          "opacity": "float"
+        }
+      },
+      "box": {
+        "description": "Box plot for showing distribution quartiles and outliers",
+        "best_for": ["distributions", "quartiles", "outliers", "group_comparisons"],
+        "data_requirements": {
+          "y": "numeric",
+          "x": "categorical_optional",
+          "optional": ["color", "facet_col", "facet_row"]
+        },
+        "common_options": {
+          "color": {
+            "type": "column_name",
+            "description": "Color boxes by a categorical variable",
+            "default": null
+          },
+          "facet_col": {
+            "type": "column_name",
+            "description": "Create subplots by categorical variable",
+            "default": null
+          },
+          "facet_row": {
+            "type": "column_name",
+            "description": "Create subplots by categorical variable (rows)",
+            "default": null
+          },
+          "points": {
+            "type": "string",
+            "options": ["outliers", "suspectedoutliers", "all", false],
+            "description": "Which points to show",
+            "default": "outliers"
+          },
+          "notched": {
+            "type": "boolean",
+            "description": "Show notched boxes",
+            "default": false
+          }
+        },
+        "styling_options": {
+          "color_discrete_sequence": "list_of_colors",
+          "template": "plotly_theme"
+        }
+      },
+      "violin": {
+        "description": "Violin plot for showing distribution shape and density",
+        "best_for": ["distributions", "density", "group_comparisons", "shape_analysis"],
+        "data_requirements": {
+          "y": "numeric",
+          "x": "categorical_optional",
+          "optional": ["color", "facet_col", "facet_row"]
+        },
+        "common_options": {
+          "color": {
+            "type": "column_name",
+            "description": "Color violins by a categorical variable",
+            "default": null
+          },
+          "facet_col": {
+            "type": "column_name",
+            "description": "Create subplots by categorical variable",
+            "default": null
+          },
+          "facet_row": {
+            "type": "column_name",
+            "description": "Create subplots by categorical variable (rows)",
+            "default": null
+          },
+          "box": {
+            "type": "boolean",
+            "description": "Show box plot inside violin",
+            "default": false
+          },
+          "points": {
+            "type": "string",
+            "options": ["outliers", "suspectedoutliers", "all", false],
+            "description": "Which points to show",
+            "default": "outliers"
+          }
+        },
+        "styling_options": {
+          "color_discrete_sequence": "list_of_colors",
+          "template": "plotly_theme"
+        }
+      },
+      "heatmap": {
+        "description": "Heatmap for showing correlation or intensity in a matrix format",
+        "best_for": ["correlations", "patterns", "intensity", "matrix_data"],
+        "data_requirements": {
+          "x": "categorical",
+          "y": "categorical", 
+          "z": "numeric_optional",
+          "optional": ["color_continuous_scale", "hover_data"]
+        },
+        "common_options": {
+          "color_continuous_scale": {
+            "type": "string",
+            "options": ["Viridis", "Plasma", "Inferno", "Magma", "Blues", "Reds", "Greens"],
+            "description": "Color scale for heatmap",
+            "default": "Viridis"
+          },
+          "hover_data": {
+            "type": "array",
+            "description": "Additional columns to show on hover",
+            "default": []
+          },
+          "text_auto": {
+            "type": "boolean",
+            "description": "Show values as text",
+            "default": false
+          },
+          "aspect": {
+            "type": "string",
+            "options": ["auto", "equal"],
+            "description": "Aspect ratio of cells",
+            "default": "auto"
+          }
+        },
+        "styling_options": {
+          "template": "plotly_theme",
+          "colorbar_title": "string"
+        }
+      },
+      "pie": {
+        "description": "Pie chart for showing proportions of categorical data",
+        "best_for": ["proportions", "percentages", "categories", "part_to_whole"],
+        "data_requirements": {
+          "names": "categorical",
+          "values": "numeric",
+          "optional": ["color", "hover_data"]
+        },
+        "common_options": {
+          "color": {
+            "type": "column_name",
+            "description": "Color slices by a categorical variable",
+            "default": null
+          },
+          "hover_data": {
+            "type": "array",
+            "description": "Additional columns to show on hover",
+            "default": []
+          },
+          "hole": {
+            "type": "float",
+            "range": [0, 1],
+            "description": "Create donut chart",
+            "default": 0
+          }
+        },
+        "styling_options": {
+          "color_discrete_sequence": "list_of_colors",
+          "template": "plotly_theme"
+        }
+      },
+      "area": {
+        "description": "Area chart for showing cumulative data over time",
+        "best_for": ["cumulative_data", "time_series", "stacked_data", "proportions"],
+        "data_requirements": {
+          "x": "numeric_or_datetime",
+          "y": "numeric",
+          "optional": ["color", "facet_col", "facet_row"]
+        },
+        "common_options": {
+          "color": {
+            "type": "column_name",
+            "description": "Color areas by a categorical variable",
+            "default": null
+          },
+          "facet_col": {
+            "type": "column_name",
+            "description": "Create subplots by categorical variable",
+            "default": null
+          },
+          "facet_row": {
+            "type": "column_name",
+            "description": "Create subplots by categorical variable (rows)",
+            "default": null
+          },
+          "groupnorm": {
+            "type": "string",
+            "options": ["", "fraction", "percent"],
+            "description": "Normalization mode",
+            "default": ""
+          }
+        },
+        "styling_options": {
+          "color_discrete_sequence": "list_of_colors",
+          "template": "plotly_theme"
+        }
+      },
+      "density_heatmap": {
+        "description": "2D density heatmap for showing density of points",
+        "best_for": ["density", "clustering", "point_distribution", "overlapping_data"],
+        "data_requirements": {
+          "x": "numeric",
+          "y": "numeric",
+          "optional": ["facet_col", "facet_row", "marginal_x", "marginal_y"]
+        },
+        "common_options": {
+          "facet_col": {
+            "type": "column_name",
+            "description": "Create subplots by categorical variable",
+            "default": null
+          },
+          "facet_row": {
+            "type": "column_name",
+            "description": "Create subplots by categorical variable (rows)",
+            "default": null
+          },
+          "marginal_x": {
+            "type": "string",
+            "options": ["histogram", "box", "violin", "rug"],
+            "description": "Marginal plot for x-axis",
+            "default": null
+          },
+          "marginal_y": {
+            "type": "string",
+            "options": ["histogram", "box", "violin", "rug"],
+            "description": "Marginal plot for y-axis",
+            "default": null
+          }
+        },
+        "styling_options": {
+          "color_continuous_scale": "colorscale_name",
+          "template": "plotly_theme"
+        }
+      },
+      "scatter_3d": {
+        "description": "3D scatter plot for comparing three numeric variables",
+        "best_for": ["3d_relationships", "spatial_data", "multi_variable_analysis"],
+        "data_requirements": {
+          "x": "numeric",
+          "y": "numeric",
+          "z": "numeric",
+          "optional": ["color", "size", "hover_data"]
+        },
+        "common_options": {
+          "color": {
+            "type": "column_name",
+            "description": "Color points by a categorical or numeric variable",
+            "default": null
+          },
+          "size": {
+            "type": "column_name",
+            "description": "Size points by a numeric variable",
+            "default": null
+          },
+          "hover_data": {
+            "type": "array",
+            "description": "Additional columns to show on hover",
+            "default": []
+          },
+          "opacity": {
+            "type": "float",
+            "range": [0, 1],
+            "default": 1.0
+          }
+        },
+        "styling_options": {
+          "color_discrete_sequence": "list_of_colors",
+          "color_continuous_scale": "colorscale_name",
+          "template": "plotly_theme"
+        }
+      },
+      "surface": {
+        "description": "3D surface plot for showing relationships between three variables",
+        "best_for": ["3d_surfaces", "mathematical_functions", "continuous_data", "topography"],
+        "data_requirements": {
+          "x": "numeric",
+          "y": "numeric",
+          "z": "numeric_or_2d_array",
+          "optional": ["color_continuous_scale"]
+        },
+        "common_options": {
+          "color_continuous_scale": {
+            "type": "string",
+            "options": ["Viridis", "Plasma", "Inferno", "Magma", "Blues", "Reds"],
+            "description": "Color scale for surface",
+            "default": "Viridis"
+          }
+        },
+        "styling_options": {
+          "template": "plotly_theme"
+        }
+      },
+      "parallel_coordinates": {
+        "description": "Parallel coordinates plot for multivariate data analysis",
+        "best_for": ["multivariate_data", "clustering", "pattern_recognition", "high_dimensional"],
+        "data_requirements": {
+          "dimensions": "array_of_columns",
+          "optional": ["color", "labels"]
+        },
+        "common_options": {
+          "color": {
+            "type": "column_name",
+            "description": "Color lines by a categorical variable",
+            "default": null
+          },
+          "labels": {
+            "type": "dict",
+            "description": "Labels for dimensions",
+            "default": {}
+          },
+          "line_dash": {
+            "type": "column_name",
+            "description": "Line dash style by categorical variable",
+            "default": null
+          }
+        },
+        "styling_options": {
+          "color_discrete_sequence": "list_of_colors",
+          "template": "plotly_theme"
+        }
+      },
+      "parallel_categories": {
+        "description": "Parallel categories plot for categorical multivariate data",
+        "best_for": ["categorical_multivariate", "flow_data", "sankey_alternative", "categorical_patterns"],
+        "data_requirements": {
+          "dimensions": "array_of_categorical_columns",
+          "optional": ["color", "labels"]
+        },
+        "common_options": {
+          "color": {
+            "type": "column_name",
+            "description": "Color flows by a categorical variable",
+            "default": null
+          },
+          "labels": {
+            "type": "dict",
+            "description": "Labels for dimensions",
+            "default": {}
+          }
+        },
+        "styling_options": {
+          "color_discrete_sequence": "list_of_colors",
+          "template": "plotly_theme"
+        }
+      },
+      "sunburst": {
+        "description": "Sunburst chart for hierarchical data visualization",
+        "best_for": ["hierarchical_data", "tree_structures", "nested_categories", "drill_down"],
+        "data_requirements": {
+          "path": "array_of_categorical_columns",
+          "values": "numeric_optional",
+          "optional": ["color", "hover_data"]
+        },
+        "common_options": {
+          "color": {
+            "type": "column_name",
+            "description": "Color segments by a categorical variable",
+            "default": null
+          },
+          "hover_data": {
+            "type": "array",
+            "description": "Additional columns to show on hover",
+            "default": []
+          },
+          "branchvalues": {
+            "type": "string",
+            "options": ["remainder", "total"],
+            "description": "How to handle branch values",
+            "default": "remainder"
+          }
+        },
+        "styling_options": {
+          "color_discrete_sequence": "list_of_colors",
+          "template": "plotly_theme"
+        }
+      },
+      "treemap": {
+        "description": "Treemap for hierarchical data with proportional rectangles",
+        "best_for": ["hierarchical_data", "proportional_data", "nested_categories", "space_efficient"],
+        "data_requirements": {
+          "path": "array_of_categorical_columns",
+          "values": "numeric",
+          "optional": ["color", "hover_data"]
+        },
+        "common_options": {
+          "color": {
+            "type": "column_name",
+            "description": "Color rectangles by a categorical variable",
+            "default": null
+          },
+          "hover_data": {
+            "type": "array",
+            "description": "Additional columns to show on hover",
+            "default": []
+          },
+          "branchvalues": {
+            "type": "string",
+            "options": ["remainder", "total"],
+            "description": "How to handle branch values",
+            "default": "remainder"
+          }
+        },
+        "styling_options": {
+          "color_discrete_sequence": "list_of_colors",
+          "template": "plotly_theme"
+        }
+      },
+      "funnel": {
+        "description": "Funnel chart for showing stages in a process",
+        "best_for": ["process_stages", "conversion_rates", "sales_funnels", "workflow"],
+        "data_requirements": {
+          "x": "numeric",
+          "y": "categorical",
+          "optional": ["color"]
+        },
+        "common_options": {
+          "color": {
+            "type": "column_name",
+            "description": "Color funnel stages by a categorical variable",
+            "default": null
+          }
+        },
+        "styling_options": {
+          "color_discrete_sequence": "list_of_colors",
+          "template": "plotly_theme"
+        }
+      },
+      "waterfall": {
+        "description": "Waterfall chart for showing cumulative effect of sequential values",
+        "best_for": ["cumulative_effects", "financial_analysis", "budget_changes", "step_by_step"],
+        "data_requirements": {
+          "x": "categorical",
+          "y": "numeric",
+          "optional": ["base", "measure"]
+        },
+        "common_options": {
+          "base": {
+            "type": "numeric",
+            "description": "Starting value for waterfall",
+            "default": 0
+          },
+          "measure": {
+            "type": "array",
+            "options": ["relative", "total"],
+            "description": "Type of measure for each bar",
+            "default": "relative"
+          }
+        },
+        "styling_options": {
+          "template": "plotly_theme"
+        }
+      }
+    },
+    "graph_objects": {
+      "scatter": {
+        "description": "Low-level scatter plot with full customization",
+        "best_for": ["custom_scatter", "advanced_styling", "specific_requirements"],
+        "data_requirements": {
+          "x": "numeric_or_categorical",
+          "y": "numeric"
+        },
+        "common_options": {
+          "mode": {
+            "type": "string",
+            "options": ["lines", "markers", "text", "lines+markers", "lines+markers+text"],
+            "description": "Drawing mode",
+            "default": "markers"
+          },
+          "marker": {
+            "type": "dict",
+            "description": "Marker styling options",
+            "default": {}
+          },
+          "line": {
+            "type": "dict", 
+            "description": "Line styling options",
+            "default": {}
+          },
+          "text": {
+            "type": "array_or_string",
+            "description": "Text to display",
+            "default": null
+          }
+        }
+      },
+      "bar": {
+        "description": "Low-level bar chart with full customization",
+        "best_for": ["custom_bars", "advanced_styling", "specific_requirements"],
+        "data_requirements": {
+          "x": "categorical_or_numeric",
+          "y": "numeric"
+        },
+        "common_options": {
+          "orientation": {
+            "type": "string",
+            "options": ["v", "h"],
+            "description": "Bar orientation",
+            "default": "v"
+          },
+          "marker": {
+            "type": "dict",
+            "description": "Bar styling options",
+            "default": {}
+          },
+          "text": {
+            "type": "array_or_string",
+            "description": "Text to display on bars",
+            "default": null
+          }
+        }
+      },
+      "line": {
+        "description": "Low-level line chart with full customization",
+        "best_for": ["custom_lines", "advanced_styling", "specific_requirements"],
+        "data_requirements": {
+          "x": "numeric_or_datetime",
+          "y": "numeric"
+        },
+        "common_options": {
+          "line": {
+            "type": "dict",
+            "description": "Line styling options",
+            "default": {}
+          },
+          "marker": {
+            "type": "dict",
+            "description": "Marker styling options",
+            "default": {}
+          }
+        }
+      }
+    }
+  },
+  "common_styling": {
+    "themes": {
+      "plotly": "Default Plotly theme",
+      "plotly_white": "White background theme",
+      "plotly_dark": "Dark theme",
+      "ggplot2": "R ggplot2 style",
+      "seaborn": "Seaborn style",
+      "simple_white": "Simple white theme",
+      "presentation": "Presentation theme",
+      "xgridoff": "No grid theme",
+      "ygridoff": "No y-grid theme",
+      "gridon": "Grid on theme",
+      "none": "No theme"
+    },
+    "color_scales": {
+      "continuous": [
+        "Viridis", "Plasma", "Inferno", "Magma", "Cividis", "Turbo",
+        "Blues", "BuGn", "BuPu", "GnBu", "Greens", "Greys", "Oranges",
+        "OrRd", "PuBu", "PuBuGn", "PuRd", "Purples", "RdPu", "Reds",
+        "YlGn", "YlGnBu", "YlOrBr", "YlOrRd", "Hot", "Pink", "Jet",
+        "Blackbody", "Earth", "Electric", "Rainbow", "Portland"
+      ],
+      "discrete": [
+        "Plotly", "D3", "G10", "T10", "Alphabet", "Dark24", "Light24",
+        "Set1", "Set2", "Set3", "Pastel1", "Pastel2", "Paired",
+        "Dark2", "Accent"
+      ]
+    },
+    "color_sequences": [
+      "plotly", "d3", "g10", "t10", "alphabet", "dark24", "light24"
+    ]
+  },
+  "data_type_mappings": {
+    "numeric": ["int64", "float64", "int32", "float32", "int16", "float16"],
+    "categorical": ["object", "string", "category"],
+    "datetime": ["datetime64", "datetime64[ns]", "datetime64[us]", "datetime64[ms]"],
+    "boolean": ["bool", "boolean"]
+  },
+  "suggestions": {
+    "data_analysis": {
+      "single_numeric": ["histogram", "box", "violin", "density_heatmap"],
+      "two_numeric": ["scatter", "line", "density_heatmap", "scatter_3d"],
+      "numeric_categorical": ["box", "violin", "bar", "histogram"],
+      "two_categorical": ["heatmap", "pie", "bar"],
+      "time_series": ["line", "area", "scatter"],
+      "hierarchical": ["sunburst", "treemap", "parallel_coordinates"],
+      "multivariate": ["parallel_coordinates", "parallel_categories", "scatter_3d"],
+      "correlation": ["heatmap", "scatter"],
+      "distribution": ["histogram", "box", "violin", "density_heatmap"]
+    },
+    "use_cases": {
+      "business_metrics": ["bar", "line", "area", "pie", "funnel"],
+      "scientific_data": ["scatter", "line", "surface", "scatter_3d"],
+      "survey_data": ["bar", "pie", "histogram", "box"],
+      "financial_data": ["line", "area", "waterfall", "scatter"],
+      "geospatial": ["scatter", "scatter_3d", "surface"],
+      "process_analysis": ["funnel", "waterfall", "area"],
+      "comparison": ["bar", "box", "violin", "scatter"],
+      "trend_analysis": ["line", "area", "scatter"]
+    }
+  }
+}
+

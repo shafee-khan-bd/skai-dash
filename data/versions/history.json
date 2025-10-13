@@ -1,0 +1,45 @@
+[
+  {
+    "version_id": "v20250929_232129_4c28d272",
+    "created_at": "2025-09-29T23:21:29.065183",
+    "user_id": "integration_user",
+    "description": "Integration test version",
+    "metadata": {
+      "test": "integration"
+    },
+    "code_hash": "8b5be641cd34ab1b35f2be221d5d0649dfcf3699e321cedfd50f1faf806e7464",
+    "code_size": 113
+  },
+  {
+    "version_id": "v20250929_232128_af3f6442",
+    "created_at": "2025-09-29T23:21:28.853648",
+    "user_id": "test_user",
+    "description": "Second test version",
+    "metadata": {
+      "data_shape": [
+        100,
+        5
+      ],
+      "domain": "test",
+      "created_by": "test_user"
+    },
+    "code_hash": "53956ea5f33e029cfb3e59b41aad1d4f729c4869e238fcc44ab7acf0d34ffe79",
+    "code_size": 160
+  },
+  {
+    "version_id": "v20250929_232128_92375956",
+    "created_at": "2025-09-29T23:21:28.837001",
+    "user_id": "test_user",
+    "description": "Test version for version control",
+    "metadata": {
+      "data_shape": [
+        100,
+        5
+      ],
+      "domain": "test",
+      "created_by": "test_user"
+    },
+    "code_hash": "9cdcb9448fa027bf43ff939fc67908487d8aafd500c105bfd8b2ef041ae0f49e",
+    "code_size": 129
+  }
+]
