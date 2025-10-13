@@ -25,10 +25,13 @@ This folder contains all technical documentation for the SKAI-DASH AI-powered da
 ### **For AI Integration**:
 - [OLLAMA_API_GUIDE.md](OLLAMA_API_GUIDE.md) - Local AI model setup
 - [AI_RECOMMENDATION_FLOW.md](AI_RECOMMENDATION_FLOW.md) - How AI recommendations work
-- [AI_RESPONSE_VALIDATION_STRATEGY.md](AI_RESPONSE_VALIDATION_STRATEGY.md) - AI validation
+- [CHATBOT_HOW_IT_WORKS.md](CHATBOT_HOW_IT_WORKS.md) - Chatbot functionality explained
+
+### **For Features**:
+- [SMART_FILTER_GUIDE.md](SMART_FILTER_GUIDE.md) - Apply Smart Filter user guide
 
 ### **For Architecture Understanding**:
-- [JSON_DRIVEN_ARCHITECTURE_PLAN.md](JSON_DRIVEN_ARCHITECTURE_PLAN.md) - System architecture
+- [JSON_DRIVEN_IMPLEMENTATION_COMPLETE.md](JSON_DRIVEN_IMPLEMENTATION_COMPLETE.md) - System architecture
 
 ---
 
@@ -52,8 +55,13 @@ This folder contains all technical documentation for the SKAI-DASH AI-powered da
 |------|---------|----------|
 | [OLLAMA_API_GUIDE.md](OLLAMA_API_GUIDE.md) | How to set up local AI models | DevOps/Users |
 | [AI_RECOMMENDATION_FLOW.md](AI_RECOMMENDATION_FLOW.md) | AI recommendation process explained | Developers |
-| [AI_RESPONSE_VALIDATION_STRATEGY.md](AI_RESPONSE_VALIDATION_STRATEGY.md) | How AI responses are validated | Developers |
+| [CHATBOT_HOW_IT_WORKS.md](CHATBOT_HOW_IT_WORKS.md) | Chatbot functionality explained | Users/Developers |
 | `../colab_ai_model/` | Backup AI via Colab (Cloudflare tunnel) | DevOps |
+
+### **Features**:
+| File | Purpose | Audience |
+|------|---------|----------|
+| [SMART_FILTER_GUIDE.md](SMART_FILTER_GUIDE.md) | Apply Smart Filter user guide | Users |
 
 ### **Testing**:
 | File | Purpose | Audience |
@@ -61,10 +69,6 @@ This folder contains all technical documentation for the SKAI-DASH AI-powered da
 | [TESTING_GUIDE.md](TESTING_GUIDE.md) | Test procedures and checklists | QA/Developers |
 | `../tests/` | Test files and data | Developers |
 
-### **Architecture**:
-| File | Purpose | Audience |
-|------|---------|----------|
-| [JSON_DRIVEN_ARCHITECTURE_PLAN.md](JSON_DRIVEN_ARCHITECTURE_PLAN.md) | System design and component interaction | Architects |
 
 ---
 
@@ -141,7 +145,10 @@ skai-dash/
 → Read [AI_RECOMMENDATION_FLOW.md](AI_RECOMMENDATION_FLOW.md)
 
 **...understand the architecture**
-→ Read [JSON_DRIVEN_ARCHITECTURE_PLAN.md](JSON_DRIVEN_ARCHITECTURE_PLAN.md)
+→ Read [JSON_DRIVEN_IMPLEMENTATION_COMPLETE.md](JSON_DRIVEN_IMPLEMENTATION_COMPLETE.md)
+
+**...use Apply Smart Filter**
+→ Read [SMART_FILTER_GUIDE.md](SMART_FILTER_GUIDE.md)
 
 ---
 

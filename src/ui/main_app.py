@@ -30,6 +30,7 @@ from utils.context_manager import ContextManager
 from utils.plot_library_manager import PlotLibraryManager
 from utils.smart_parameter_selector import SmartParameterSelector
 from utils.dynamic_plot_renderer import DynamicPlotRenderer
+from utils.smart_plot_engine import SmartPlotEngine
 
 
 class SKAIDashApp:
@@ -53,6 +54,7 @@ class SKAIDashApp:
         self.plot_library_manager = PlotLibraryManager()
         self.param_selector = SmartParameterSelector(self.plot_library_manager)
         self.plot_renderer = DynamicPlotRenderer(self.plot_library_manager)
+        self.smart_plot_engine = SmartPlotEngine(self.ai_client, self.param_selector, self.plot_library_manager)
         
         self.chatbot = ChatbotSidebar(self.data_analyzer)
         self.viz_engine = VisualizationEngine()
@@ -438,20 +440,39 @@ class SKAIDashApp:
         categorical_cols = df.select_dtypes(include=['object', 'category']).columns.tolist()
         all_cols = df.columns.tolist()
         
-        # Manual configuration
+        # Check if Smart Plot was used - auto-populate controls
+        smart_params = st.session_state.get(f'smart_params_{plot_type}')
+        smart_active = st.session_state.get(f'smart_plot_active_{plot_type}', False)
+        
+        # Determine default indices for selectors
+        if smart_active and smart_params:
+            # Use Smart Plot selections
+            x_default_idx = all_cols.index(smart_params.get('x')) if smart_params.get('x') in all_cols else 0
+            y_default_idx = (numeric_cols if numeric_cols else all_cols).index(smart_params.get('y')) if smart_params.get('y') in (numeric_cols if numeric_cols else all_cols) else 0
+            
+            color_val = smart_params.get('color')
+            color_options = ["None"] + categorical_cols + numeric_cols
+            color_default_idx = color_options.index(color_val) if color_val and color_val in color_options else 0
+        else:
+            # Use first available columns
+            x_default_idx = 0
+            y_default_idx = 0
+            color_default_idx = 0
+        
+        # Manual configuration (auto-populated if Smart Plot was used)
         col1, col2 = st.columns(2)
         
         with col1:
-            x_axis = st.selectbox("X-Axis", options=all_cols, key="manual_x")
+            x_axis = st.selectbox("X-Axis", options=all_cols, index=x_default_idx, key="manual_x")
         
         with col2:
-            y_axis = st.selectbox("Y-Axis", options=numeric_cols if numeric_cols else all_cols, key="manual_y") if plot_type != "histogram" else None
+            y_axis = st.selectbox("Y-Axis", options=numeric_cols if numeric_cols else all_cols, index=y_default_idx, key="manual_y") if plot_type != "histogram" else None
         
         col3, col4 = st.columns(2)
         
         with col3:
             color_options = ["None"] + categorical_cols + numeric_cols
-            color_by = st.selectbox("Color By", options=color_options, key="manual_color")
+            color_by = st.selectbox("Color By", options=color_options, index=color_default_idx, key="manual_color")
             color_by = None if color_by == "None" else color_by
         
         with col4:
@@ -462,9 +483,71 @@ class SKAIDashApp:
             else:
                 size_by = None
         
-        # Create plot button
-        if st.button("🎨 Create Plot", use_container_width=True, type="primary"):
+        # Create plot buttons (Create vs Smart Plot)
+        col_btn1, col_btn2 = st.columns(2)
+        
+        with col_btn1:
+            create_plot_clicked = st.button("🎨 Create Plot", use_container_width=True, type="primary", key="create_plot_btn")
+        
+        with col_btn2:
+            smart_plot_clicked = st.button("✨ Apply Smart Filter", use_container_width=True, type="secondary", key="smart_plot_btn",
+                                          help="Intelligent filtering and parameter selection based on data analysis")
+        
+        # Auto-display Smart Plot if active
+        if smart_active and not create_plot_clicked and not st.session_state.get(f'smart_plot_displayed_{plot_type}', False):
             try:
+                # Use smart filtered data
+                display_df = st.session_state.get(f'smart_filtered_df_{plot_type}', df)
+                
+                # Build params from smart config
+                params = {
+                    "x": smart_params.get('x'),
+                    "y": smart_params.get('y'),
+                    "color": smart_params.get('color')
+                }
+                
+                # Create plot
+                fig, error = self.plot_renderer.create_plot(
+                    plot_type=plot_type,
+                    df=display_df,
+                    params=params
+                )
+                
+                if not error and fig:
+                    st.plotly_chart(fig, use_container_width=True, key=f"smart_plot_display_{plot_type}")
+                    
+                    # Show Smart Filter info
+                    smart_filters = st.session_state.get(f'smart_filters_{plot_type}', [])
+                    st.success(f"✨ Smart Filter applied with {len(smart_filters)} intelligent filters!")
+                    
+                    with st.expander("🔍 Smart Filter Details", expanded=False):
+                        st.markdown(f"**Data**: {len(display_df):,} rows (from {len(df):,} original)")
+                        
+                        if smart_filters:
+                            st.markdown("**Applied Filters**:")
+                            for i, f in enumerate(smart_filters, 1):
+                                if f['type'] == 'range':
+                                    st.caption(f"{i}. {f['column']}: [{f.get('min', 0):.2f}, {f.get('max', 0):.2f}]")
+                                elif f['type'] == 'multiselect':
+                                    st.caption(f"{i}. {f['column']}: {f.get('values', [])}")
+                            
+                            st.info("👉 See filters in **Data Preview** (right panel) → You can adjust or remove them!")
+                        
+                        st.caption("💡 Adjust parameters above and click 'Create Plot' to update")
+                    
+                    # Mark as displayed
+                    st.session_state[f'smart_plot_displayed_{plot_type}'] = True
+                    
+            except Exception as e:
+                print(f"[ERROR] Smart plot display error: {e}")
+        
+        # Handle Create Plot (manual configuration - overrides Smart Plot)
+        if create_plot_clicked:
+            try:
+                # Clear smart plot flag when user manually creates
+                st.session_state[f'smart_plot_active_{plot_type}'] = False
+                st.session_state[f'smart_plot_displayed_{plot_type}'] = False
+                
                 # Build parameters for dynamic renderer
                 params = {
                     "x": x_axis,
@@ -493,6 +576,76 @@ class SKAIDashApp:
             except Exception as e:
                 st.error(f"Error creating plot: {e}")
                 print(f"[ERROR] Manual plot creation failed: {e}")
+        
+        # Handle Smart Plot (AI-powered)
+        if smart_plot_clicked:
+            self._handle_smart_plot(df, plot_type)
+    
+    def _handle_smart_plot(self, df: pd.DataFrame, plot_type: str):
+        """Handle Apply Smart Filter button click - Rule-based intelligent filtering"""
+        
+        # Check if analysis exists (needed for confounders)
+        if not st.session_state.current_analysis:
+            st.warning("⚠️ Data analysis not available")
+            st.info("Please reload the data file")
+            return
+        
+        try:
+            with st.spinner("✨ Creating smart plot configuration..."):
+                # Generate smart configuration (rule-based)
+                smart_config = self.smart_plot_engine.generate_smart_plot_config(
+                    df,
+                    plot_type,
+                    st.session_state.current_analysis
+                )
+                
+                # Get filtered dataframe
+                filtered_df = smart_config['filtered_df']
+                
+                print(f"[SUCCESS] Smart config generated: {smart_config['filter_count']} filters, {len(filtered_df)} rows")
+                
+                # AUTO-UPDATE SESSION STATE to reflect smart plot settings
+                # This makes it look like the user manually selected everything
+                st.session_state[f'smart_plot_active_{plot_type}'] = True  # Mark as smart plot
+                st.session_state[f'smart_filters_{plot_type}'] = smart_config['filters']  # Store filters
+                st.session_state[f'smart_params_{plot_type}'] = smart_config['plot_params']  # Store params
+                st.session_state[f'smart_filtered_df_{plot_type}'] = filtered_df  # Store filtered data
+                
+                # INTEGRATE WITH VISIBLE DATA PREVIEW FILTERS
+                # Enable the "Add filters" checkbox in Data Preview
+                st.session_state['filter_checkbox_main'] = True
+                
+                # Auto-select columns that have Smart Plot filters
+                filter_columns = [f['column'] for f in smart_config['filters']]
+                st.session_state['filter_cols_main'] = filter_columns
+                
+                # Set filter values for each column
+                for f in smart_config['filters']:
+                    col = f['column']
+                    if f['type'] == 'multiselect':
+                        # Set categorical filter values
+                        st.session_state[f"{col}_main_cat"] = f['values']
+                    elif f['type'] == 'range':
+                        # Set range filter values
+                        st.session_state[f"{col}_main_range"] = (f['min'], f['max'])
+                
+                print(f"[INFO] Updated session state for Smart Plot UI sync")
+                print(f"[INFO] Integrated {len(filter_columns)} filters into Data Preview")
+                
+                # TRIGGER UI REFRESH to show filters and settings
+                st.rerun()
+                
+        except ValueError as e:
+            # Smart Filter not available
+            st.warning(f"⚠️ Smart Filter unavailable: {str(e)}")
+            st.info("💡 Use 'Create Plot' button for manual configuration")
+            print(f"[ERROR] Smart Filter failed: {e}")
+            
+        except Exception as e:
+            st.error(f"Unexpected error in Smart Filter: {e}")
+            print(f"[ERROR] Smart Filter error: {e}")
+            import traceback
+            traceback.print_exc()
     
     def render_data_preview_area(self):
         """Render data preview with dynamic filters"""
@@ -504,7 +657,26 @@ class SKAIDashApp:
         
         # Show filtered data info
         df = st.session_state.current_data
-        st.caption(f"**Shape**: {df.shape[0]} rows × {df.shape[1]} columns")
+        
+        # Check if Smart Plot filters are active
+        smart_filters_active = st.session_state.get('filter_checkbox_main', False) and st.session_state.get('filter_cols_main')
+        
+        if smart_filters_active:
+            col1, col2 = st.columns([3, 1])
+            with col1:
+                st.caption(f"**Shape**: {df.shape[0]} rows × {df.shape[1]} columns")
+            with col2:
+                if st.button("🗑️ Clear Filters", use_container_width=True, key="clear_smart_filters"):
+                    # Clear all Smart Plot filter states
+                    st.session_state['filter_checkbox_main'] = False
+                    st.session_state['filter_cols_main'] = []
+                    # Clear all plot-specific smart plot states
+                    for key in list(st.session_state.keys()):
+                        if 'smart_plot_active_' in key or 'smart_filters_' in key or 'smart_params_' in key or 'smart_filtered_df_' in key or 'smart_plot_displayed_' in key:
+                            del st.session_state[key]
+                    st.rerun()
+        else:
+            st.caption(f"**Shape**: {df.shape[0]} rows × {df.shape[1]} columns")
         
         # Data preview with filters (Sprint 1.3)
         self.render_data_filter()

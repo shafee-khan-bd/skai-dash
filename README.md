@@ -171,13 +171,13 @@ python scripts/test_connection.py
 ## 📊 Features
 
 ### Core Capabilities (v2.0 - Streamlined Edition)
+- **✨ Apply Smart Filter**: One-click intelligent filtering with auto-selected params (NEW!)
 - **AI Plot Recommendations**: Smart plot suggestions with pre-filled parameters (~100 tokens)
 - **Dynamic Data Filtering**: Interactive filters with auto-type detection
 - **Dual Selection Modes**: AI-recommended or manual plot library selection
 - **Complete Plot Controls**: X-axis, Y-axis, Color, Size, Faceting - all controllable
 - **Filter-Aware AI**: Updates recommendations when data is filtered
 - **Opt-In Deep Insights**: Advanced AI analysis only when requested (default: OFF)
-- **Natural Language Chat**: Ask questions and get guidance from AI assistant
 - **Production Ready**: No debug messages, clean and professional UI
 
 ### Data Support
@@ -223,13 +223,29 @@ python scripts/test_connection.py
 - Data table updates automatically
 - Click "🔄 Update AI Recommendation" to re-analyze
 
-#### 5. Manual Selection (Optional)
+#### 5. Apply Smart Filter (NEW! ✨)
+**Tab 2 → Select Plot Type → Click "✨ Apply Smart Filter"**:
+- **One-click intelligent filtering**
+- AI detects confounders (time, device, batch, etc.)
+- Auto-applies 0-3 smart filters based on data complexity
+- Auto-selects best X, Y, Color parameters
+- Filters visible in Data Preview - fully adjustable
+- **100% reliable** (rule-based filtering)
+- **Token efficient** (~100 tokens total)
+
+**After Applying**:
+- See filters in Data Preview panel
+- Adjust or remove filters anytime
+- Click "Create Plot" to update
+- All controls work normally
+
+#### 6. Manual Selection (Optional)
 - Switch to **Tab 2 (📚 Plot Library)**
 - Choose plot type manually
 - Configure all parameters yourself
 - Full control over visualization
 
-#### 6. Deep Analysis (Optional)
+#### 7. Deep Analysis (Optional)
 **Sidebar → 🧠 AI Deep Insights**:
 - Expand and enable checkbox
 - AI provides comprehensive analysis (~500-1000 tokens)

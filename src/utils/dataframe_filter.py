@@ -37,7 +37,8 @@ def filter_dataframe(df: pd.DataFrame, key_suffix: str = "") -> pd.DataFrame:
     for col in df.columns:
         if is_object_dtype(df[col]):
             try:
-                df[col] = pd.to_datetime(df[col])
+                # Try to infer datetime with common formats, suppress warnings
+                df[col] = pd.to_datetime(df[col], format='mixed', errors='coerce')
             except Exception:
                 pass
 

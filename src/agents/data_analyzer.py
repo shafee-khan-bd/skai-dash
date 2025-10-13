@@ -38,10 +38,14 @@ class LibraryFirstDataAnalyzer:
         # 10% AI enhancement for complex insights only
         ai_insights = self._get_ai_insights_if_needed(data_classification)
         
+        # Detect confounders with AI (for Smart Plot feature)
+        confounders = self._detect_confounders_with_ai(data_classification)
+        
         # Combine results
         analysis_result = {
             "data_classification": data_classification,
             "ai_insights": ai_insights,
+            "confounders": confounders,  # ← NEW! For Smart Plot
             "analysis_timestamp": pd.Timestamp.now().isoformat(),
             "analysis_method": "library_first"
         }
@@ -255,4 +259,108 @@ Quality: {quality_assessment.get('quality_score', 1.0):.2f}
                     analysis_result["context_insights"] = f"Context analysis unavailable: {str(e)}"
         
         return analysis_result
+    
+    def _detect_confounders_with_ai(self, data_classification: Dict[str, Any]) -> List[Dict[str, Any]]:
+        """
+        Detect potential confounder columns using AI
+        Works across any domain (optical, electrical, mechanical, etc.)
+        
+        Args:
+            data_classification: Results from library-based classification
+            
+        Returns:
+            List of confounder dictionaries with column, priority, and reason
+        """
+        if not self.ai_client:
+            return []
+        
+        try:
+            # Extract column types from classification
+            column_types = data_classification.get('column_types', {})
+            statistical_summary = data_classification.get('statistical_summary', {})
+            domain = data_classification.get('pattern_match', {}).get('best_match', 'unknown')
+            
+            if not column_types:
+                return []
+            
+            # Create concise column summary
+            col_info = []
+            
+            # Add numeric columns
+            for col in column_types.get('numeric', [])[:10]:
+                col_info.append(f"{col}: numeric")
+            
+            # Add categorical columns with cardinality
+            categorical_stats = statistical_summary.get('categorical_stats', {})
+            for col in column_types.get('categorical', [])[:10]:
+                unique_count = categorical_stats.get(col, {}).get('unique_count', 'N/A')
+                col_info.append(f"{col}: categorical ({unique_count} values)")
+            
+            # Add datetime columns
+            for col in column_types.get('datetime', [])[:5]:
+                col_info.append(f"{col}: datetime")
+            
+            # Create AI prompt for confounder detection
+            prompt = f"""Domain: {domain}
+Columns:
+{chr(10).join(col_info)}
+
+Task: Identify potential CONFOUNDER columns (variables that might obscure data relationships).
+
+Common confounders:
+- Time/date/batch identifiers
+- Environmental conditions (temperature, humidity, pressure)
+- Test conditions (mode, setting, scenario, configuration)
+- Device/equipment identifiers (model, serial, version)
+- Location markers (site, station, position)
+
+RESPOND WITH ONLY JSON (top 5 by importance):
+{{"confounders": [{{"column": "exact_column_name", "priority": "high|medium|low", "reason": "brief explanation"}}]}}
+
+Example:
+{{"confounders": [{{"column": "temperature", "priority": "high", "reason": "Environmental variable"}}, {{"column": "batch_id", "priority": "medium", "reason": "Batch effects"}}]}}
+"""
+            
+            # Call AI with minimal tokens
+            response = self.ai_client.generate_response(
+                prompt,
+                context="You are a data analysis expert. Identify confounding variables.",
+                options={"temperature": 0.2, "max_tokens": 200}
+            )
+            
+            # Parse JSON response
+            import json
+            import re
+            
+            # Extract JSON from response
+            response = response.strip()
+            start_idx = response.find('{')
+            end_idx = response.rfind('}') + 1
+            
+            if start_idx >= 0 and end_idx > start_idx:
+                json_str = response[start_idx:end_idx]
+                data = json.loads(json_str)
+                confounders = data.get('confounders', [])
+                
+                # Validate column names exist
+                valid_confounders = []
+                all_columns = (column_types.get('numeric', []) + 
+                              column_types.get('categorical', []) + 
+                              column_types.get('datetime', []))
+                
+                for conf in confounders:
+                    if conf['column'] in all_columns:
+                        valid_confounders.append(conf)
+                    else:
+                        print(f"[WARNING] AI suggested confounder '{conf['column']}' not found in data")
+                
+                print(f"[INFO] Detected {len(valid_confounders)} confounders: {[c['column'] for c in valid_confounders]}")
+                return valid_confounders
+            else:
+                print("[WARNING] Could not parse AI confounder response")
+                return []
+                
+        except Exception as e:
+            print(f"[WARNING] Confounder detection failed: {e}, continuing without confounders")
+            return []
 
