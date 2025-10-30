@@ -386,7 +386,7 @@ class SKAIDashApp:
                 params["split_by"] = split_by
             
             # Create plot dynamically
-            fig, error = self.plot_renderer.create_plot(
+            fig, error, figs_list = self.plot_renderer.create_plot(
                 plot_type=plot_type,
                 df=df,
                 params=params
@@ -395,8 +395,12 @@ class SKAIDashApp:
             if error:
                 st.warning(f"Plot rendering issue: {error}")
             
-            # Display plot
-            if fig:
+            # Display plot(s)
+            if figs_list:
+                # Display separate figures for split_by
+                for idx, individual_fig in enumerate(figs_list):
+                    st.plotly_chart(individual_fig, use_container_width=True, key=f"ai_plot_{recommendation.plot_type}_split_{idx}")
+            elif fig:
                 st.plotly_chart(fig, use_container_width=True, key=f"ai_plot_{recommendation.plot_type}")
             
             # Show plot info
@@ -574,14 +578,19 @@ class SKAIDashApp:
                 }
                 
                 # Create plot
-                fig, error = self.plot_renderer.create_plot(
+                fig, error, figs_list = self.plot_renderer.create_plot(
                     plot_type=plot_type,
                     df=display_df,
                     params=params
                 )
                 
-                if not error and fig:
-                    st.plotly_chart(fig, use_container_width=True, key=f"smart_plot_display_{plot_type}")
+                if not error:
+                    if figs_list:
+                        # Display separate figures for split_by
+                        for idx, individual_fig in enumerate(figs_list):
+                            st.plotly_chart(individual_fig, use_container_width=True, key=f"smart_plot_display_{plot_type}_split_{idx}")
+                    elif fig:
+                        st.plotly_chart(fig, use_container_width=True, key=f"smart_plot_display_{plot_type}")
                     
                     # Show Smart Filter info
                     smart_filters = st.session_state.get(f'smart_filters_{plot_type}', [])
@@ -630,7 +639,7 @@ class SKAIDashApp:
                     params["split_by"] = split_by
                 
                 # Create plot using Dynamic Plot Renderer
-                fig, error = self.plot_renderer.create_plot(
+                fig, error, figs_list = self.plot_renderer.create_plot(
                     plot_type=plot_type,
                     df=df,
                     params=params
@@ -639,10 +648,16 @@ class SKAIDashApp:
                 if error:
                     st.error(f"Error creating plot: {error}")
                     print(f"[ERROR] Manual plot creation failed: {error}")
-                elif fig:
-                    # Display plot
-                    st.plotly_chart(fig, use_container_width=True, key=f"manual_plot_{plot_type}")
-                    st.success(f"✅ {plot_type.title()} plot created!")
+                else:
+                    if figs_list:
+                        # Display separate figures for split_by
+                        for idx, individual_fig in enumerate(figs_list):
+                            st.plotly_chart(individual_fig, use_container_width=True, key=f"manual_plot_{plot_type}_split_{idx}")
+                        st.success(f"✅ {plot_type.title()} plots created ({len(figs_list)} separate plots)!")
+                    elif fig:
+                        # Display single plot
+                        st.plotly_chart(fig, use_container_width=True, key=f"manual_plot_{plot_type}")
+                        st.success(f"✅ {plot_type.title()} plot created!")
                 
             except Exception as e:
                 st.error(f"Error creating plot: {e}")
