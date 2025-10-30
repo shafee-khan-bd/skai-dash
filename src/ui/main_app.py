@@ -336,7 +336,7 @@ class SKAIDashApp:
                 color_by = None if color_by == "None" else color_by
             
             with col4:
-                # Size By control (for scatter plots)
+                # Size By control (for scatter plots) or Markers (for line plots)
                 if recommendation.plot_type == "scatter":
                     size_options = ["None"] + numeric_cols
                     size_by = st.selectbox(
@@ -346,8 +346,14 @@ class SKAIDashApp:
                         key="ai_size"
                     )
                     size_by = None if size_by == "None" else size_by
+                    show_markers = False
+                elif recommendation.plot_type == "line":
+                    # Show markers toggle for line plots
+                    show_markers = st.checkbox("Show Data Points", value=False, key="ai_markers")
+                    size_by = None
                 else:
                     size_by = None
+                    show_markers = False
             
             # Add Split By control (universal)
             col5, col6 = st.columns(2)
@@ -380,6 +386,9 @@ class SKAIDashApp:
             
             if plot_type == "scatter" and size_by:
                 params["size"] = size_by
+            
+            if plot_type == "line" and show_markers:
+                params["markers"] = True
             
             # Add split_by if selected
             if split_by:
@@ -533,8 +542,12 @@ class SKAIDashApp:
                 size_options = ["None"] + numeric_cols
                 size_by = st.selectbox("Size By", options=size_options, key="manual_size")
                 size_by = None if size_by == "None" else size_by
+            elif plot_type == "line":
+                # Show markers toggle for line plots
+                show_markers = st.checkbox("Show Data Points", value=False, key="manual_markers")
             else:
                 size_by = None
+                show_markers = False
         
         # Split By control (universal for all plot types)
         col5, col6 = st.columns(2)
@@ -633,6 +646,9 @@ class SKAIDashApp:
                 
                 if plot_type == "scatter" and size_by:
                     params["size"] = size_by
+                
+                if plot_type == "line" and show_markers:
+                    params["markers"] = True
                 
                 # Add split_by if selected
                 if split_by:

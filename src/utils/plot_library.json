@@ -173,6 +173,7 @@
           "x": {"required": true, "types": ["numeric", "datetime", "categorical"]},
           "y": {"required": true, "types": ["numeric"]},
           "color": {"required": false, "types": ["categorical"]},
+          "markers": {"required": false, "types": ["boolean"]},
           "facet_col": {"required": false, "types": ["categorical"]},
           "facet_row": {"required": false, "types": ["categorical"]}
         },
