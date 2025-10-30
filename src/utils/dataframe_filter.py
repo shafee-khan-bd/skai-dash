@@ -33,17 +33,36 @@ def filter_dataframe(df: pd.DataFrame, key_suffix: str = "") -> pd.DataFrame:
 
     df = df.copy()
 
-    # Try to convert datetimes into standard format (datetime, no timezone)
+    # Carefully convert datetime-like columns only when they really look like dates
     for col in df.columns:
-        if is_object_dtype(df[col]):
-            try:
-                # Try to infer datetime with common formats, suppress warnings
-                df[col] = pd.to_datetime(df[col], format='mixed', errors='coerce')
-            except Exception:
-                pass
+        series = df[col]
+        # If already datetime, normalize tz
+        if is_datetime64_any_dtype(series):
+            df[col] = series.dt.tz_localize(None)
+            continue
 
-        if is_datetime64_any_dtype(df[col]):
-            df[col] = df[col].dt.tz_localize(None)
+        # For object dtype, attempt conversion only if a strong majority parses
+        if is_object_dtype(series):
+            non_null_sample = series.dropna()
+            # Limit sample size for speed
+            sample = non_null_sample.head(200)
+            parse_ratio = 0.0
+            if not sample.empty:
+                try:
+                    parsed = pd.to_datetime(sample, format='mixed', errors='coerce')
+                    parse_ratio = parsed.notna().mean()
+                except Exception:
+                    parse_ratio = 0.0
+
+            # Convert only if at least 60% of sample parses to datetime
+            if parse_ratio >= 0.6:
+                try:
+                    df[col] = pd.to_datetime(series, format='mixed', errors='coerce')
+                    df[col] = df[col].dt.tz_localize(None)
+                    continue
+                except Exception:
+                    # Fall back to original if conversion fails
+                    df[col] = series
 
     modification_container = st.container()
 
@@ -62,12 +81,36 @@ def filter_dataframe(df: pd.DataFrame, key_suffix: str = "") -> pd.DataFrame:
             # Render different filter widget based on column type
             left.write("↳")
             
-            if is_categorical_dtype(df[column]) or df[column].nunique() < 10:
-                # Categorical filter
+            if is_categorical_dtype(df[column]) or df[column].nunique(dropna=True) < 20 or is_object_dtype(df[column]):
+                # Categorical-like filter (object/categorical/low-cardinality)
+                col_series = df[column]
+                # Identify special values
+                has_nulls = col_series.isna().any()
+                has_empty = (col_series.astype(str) == "").any()
+
+                # Build options excluding nulls/empties, then append placeholders
+                unique_vals = pd.unique(col_series.dropna())
+                # Keep original types for exact matching
+                options = list(unique_vals)
+                # Append placeholders if present
+                NULL_TOKEN = "<NULL>"
+                EMPTY_TOKEN = "<EMPTY>"
+                if has_empty:
+                    options.append(EMPTY_TOKEN)
+                if has_nulls:
+                    options.append(NULL_TOKEN)
+
+                # Defaults select everything present
+                default_vals = list(unique_vals)
+                if has_empty:
+                    default_vals.append(EMPTY_TOKEN)
+                if has_nulls:
+                    default_vals.append(NULL_TOKEN)
+
                 user_cat_input = right.multiselect(
                     f"Values for {column}",
-                    df[column].unique(),
-                    default=list(df[column].unique()),
+                    options,
+                    default=default_vals,
                     key=f"{column}{key_suffix}_cat"
                 )
                 filters[column] = ('categorical', user_cat_input)
@@ -119,7 +162,23 @@ def filter_dataframe(df: pd.DataFrame, key_suffix: str = "") -> pd.DataFrame:
     
     for column, (filter_type, filter_value) in filters.items():
         if filter_type == 'categorical':
-            filtered_df = filtered_df[filtered_df[column].isin(filter_value)]
+            # Handle special tokens for null/empty values
+            NULL_TOKEN = "<NULL>"
+            EMPTY_TOKEN = "<EMPTY>"
+            selected = set(filter_value)
+            # Split selection into actual values and tokens
+            include_null = NULL_TOKEN in selected
+            include_empty = EMPTY_TOKEN in selected
+            actual_values = [v for v in filter_value if v not in (NULL_TOKEN, EMPTY_TOKEN)]
+
+            mask = pd.Series(False, index=filtered_df.index)
+            if actual_values:
+                mask = mask | filtered_df[column].isin(actual_values)
+            if include_null:
+                mask = mask | filtered_df[column].isna()
+            if include_empty:
+                mask = mask | (filtered_df[column].astype(str) == "")
+            filtered_df = filtered_df[mask]
         elif filter_type == 'numeric':
             filtered_df = filtered_df[filtered_df[column].between(*filter_value)]
         elif filter_type == 'datetime':

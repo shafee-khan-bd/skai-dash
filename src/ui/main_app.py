@@ -8,7 +8,7 @@ import sys
 import os
 import pandas as pd
 from datetime import datetime
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
 
 # Add src to path for imports
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
@@ -109,6 +109,32 @@ class SKAIDashApp:
             st.session_state.filtered_data = None
         if 'data_was_filtered' not in st.session_state:
             st.session_state.data_was_filtered = False
+    
+    def get_split_by_columns(self, df: pd.DataFrame) -> List[str]:
+        """
+        Get columns suitable for Split By (low cardinality categoricals + numeric IDs)
+        
+        Args:
+            df: DataFrame to analyze
+        
+        Returns:
+            List of column names suitable for splitting
+        """
+        split_columns = []
+        
+        # Add pandas categorical columns
+        categorical_cols = df.select_dtypes(include=['object', 'category']).columns.tolist()
+        split_columns.extend(categorical_cols)
+        
+        # Add numeric columns with low cardinality (likely IDs/categories)
+        numeric_cols = df.select_dtypes(include=['number']).columns.tolist()
+        for col in numeric_cols:
+            unique_count = df[col].dropna().nunique()
+            # Include if unique count is reasonable for splitting (< 100 values)
+            if unique_count <= 100 and unique_count > 1:
+                split_columns.append(col)
+        
+        return split_columns
     
     def render_header(self):
         """Render application header"""
@@ -322,6 +348,24 @@ class SKAIDashApp:
                     size_by = None if size_by == "None" else size_by
                 else:
                     size_by = None
+            
+            # Add Split By control (universal)
+            col5, col6 = st.columns(2)
+            
+            with col5:
+                split_by_columns = self.get_split_by_columns(df)
+                split_options = ["None"] + split_by_columns
+                split_by = st.selectbox(
+                    "🔀 Split By",
+                    options=split_options,
+                    index=0,
+                    key="ai_split",
+                    help="Create separate subplots for each unique value"
+                )
+                split_by = None if split_by == "None" else split_by
+            
+            with col6:
+                st.caption("💡 Separate plots with labels & legend")
         
         # Create plot using Dynamic Plot Renderer
         try:
@@ -336,6 +380,10 @@ class SKAIDashApp:
             
             if plot_type == "scatter" and size_by:
                 params["size"] = size_by
+            
+            # Add split_by if selected
+            if split_by:
+                params["split_by"] = split_by
             
             # Create plot dynamically
             fig, error = self.plot_renderer.create_plot(
@@ -484,6 +532,24 @@ class SKAIDashApp:
             else:
                 size_by = None
         
+        # Split By control (universal for all plot types)
+        col5, col6 = st.columns(2)
+        
+        with col5:
+            split_by_columns = self.get_split_by_columns(df)
+            split_options = ["None"] + split_by_columns
+            split_by = st.selectbox(
+                "🔀 Split By",
+                options=split_options,
+                index=0,
+                key="manual_split",
+                help="Create separate subplots for each unique value"
+            )
+            split_by = None if split_by == "None" else split_by
+        
+        with col6:
+            st.caption("💡 Separate plots with labels & legend")
+        
         # Create plot buttons (Create vs Smart Plot)
         col_btn1, col_btn2 = st.columns(2)
         
@@ -558,6 +624,10 @@ class SKAIDashApp:
                 
                 if plot_type == "scatter" and size_by:
                     params["size"] = size_by
+                
+                # Add split_by if selected
+                if split_by:
+                    params["split_by"] = split_by
                 
                 # Create plot using Dynamic Plot Renderer
                 fig, error = self.plot_renderer.create_plot(
